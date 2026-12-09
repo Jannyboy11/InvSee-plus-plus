@@ -82,13 +82,12 @@
             <version>${project.version}</version>
             <scope>compile</scope>
         </dependency>
-        <!-- TODO: -->
-<!--        <dependency>-->
-<!--            <groupId>com.janboerman.invsee</groupId>-->
-<!--            <artifactId>give_impl_paper_26_3</artifactId>-->
-<!--            <version>${project.version}</version>-->
-<!--            <scope>compile</scope>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>com.janboerman.invsee</groupId>
+            <artifactId>give_impl_paper_26_4</artifactId>
+            <version>${project.version}</version>
+            <scope>compile</scope>
+        </dependency>
         <dependency>
             <groupId>com.janboerman.invsee</groupId>
             <artifactId>give_impl_26_4</artifactId>

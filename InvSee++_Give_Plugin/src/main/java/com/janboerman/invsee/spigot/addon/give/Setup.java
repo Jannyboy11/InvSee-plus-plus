@@ -56,6 +56,7 @@ class SetupImpl implements Setup {
         SUPPORTED.registerSupportedVersion(() -> new Impl_26_3(), ServerSoftware.CRAFTBUKKIT_26_3);
         SUPPORTED.registerSupportedVersion(() -> new Impl_Paper_26_3(), ServerSoftware.PAPER_26_3);
         SUPPORTED.registerSupportedVersion(() -> new Impl_26_4(), ServerSoftware.CRAFTBUKKIT_26_4);
+        SUPPORTED.registerSupportedVersion(() -> new Impl_Paper_26_4(), ServerSoftware.PAPER_26_4);
         final SetupProvider glowstoneProver = () -> new Impl_Glowstone();
         final MinecraftVersion[] minecraftVersions = MinecraftVersion.values();
         for (int idx = MinecraftVersion._1_8.ordinal(); idx < MinecraftVersion._1_12_2.ordinal(); idx++) {
@@ -81,6 +82,11 @@ class Impl_26_4 extends SetupImpl {
     }
 }
 
+class Impl_Paper_26_4 extends SetupImpl {
+    Impl_Paper_26_4() {
+        super(com.janboerman.invsee.paper.addon.give.impl_26_4.GiveImpl.INSTANCE);
+    }
+}
 
 class Impl_26_3 extends SetupImpl {
     Impl_26_3() {
