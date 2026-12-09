@@ -30,6 +30,7 @@
         <module>InvSee++_Platforms/Impl_26_1_1</module>
         <module>InvSee++_Platforms/Impl_26_2</module>
         <module>InvSee++_Platforms/Impl_26_3</module>
+        <module>InvSee++_Platforms/Impl_26_4</module>
         <module>InvSee++_Platforms/Impl_Paper_26_1_2</module>
         <module>InvSee++_Platforms/Impl_Paper_26_2</module>
         <module>InvSee++_Platforms/Impl_Paper_26_3</module>
@@ -58,6 +59,7 @@
         <module>InvSee++_Give_Platforms/Give_Impl_26_1_1</module>
         <module>InvSee++_Give_Platforms/Give_Impl_26_2</module>
         <module>InvSee++_Give_Platforms/Give_Impl_26_3</module>
+        <module>InvSee++_Give_Platforms/Give_Impl_26_4</module>
         <module>InvSee++_Give_Platforms/Give_Impl_Paper_26_1_2</module>
         <module>InvSee++_Give_Platforms/Give_Impl_Paper_26_2</module>
         <module>InvSee++_Give_Platforms/Give_Impl_Paper_26_3</module>

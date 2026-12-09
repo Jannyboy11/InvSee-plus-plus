@@ -295,6 +295,19 @@
         </dependency>
         <dependency>
             <groupId>com.janboerman.invsee</groupId>
+            <artifactId>impl_26_4</artifactId>
+            <version>${project.version}</version>
+            <scope>compile</scope>
+        </dependency>
+        <!-- TODO -->
+<!--        <dependency>-->
+<!--            <groupId>com.janboerman.invsee</groupId>-->
+<!--            <artifactId>impl_paper_26_4</artifactId>-->
+<!--            <version>${project.version}</version>-->
+<!--            <scope>compile</scope>-->
+<!--        </dependency>-->
+        <dependency>
+            <groupId>com.janboerman.invsee</groupId>
             <artifactId>impl_glowstone</artifactId>
             <version>${project.version}</version>
             <scope>compile</scope>

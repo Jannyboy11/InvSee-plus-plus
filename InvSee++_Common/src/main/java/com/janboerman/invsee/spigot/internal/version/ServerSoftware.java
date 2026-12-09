@@ -35,6 +35,7 @@ public class ServerSoftware {
             CRAFTBUKKIT_26_1_2 = new ServerSoftware(CRAFTBUKKIT, _26_1_2),
             CRAFTBUKKIT_26_2 = new ServerSoftware(CRAFTBUKKIT, _26_2),
             CRAFTBUKKIT_26_3 = new ServerSoftware(CRAFTBUKKIT, _26_3),
+            CRAFTBUKKIT_26_4 = new ServerSoftware(CRAFTBUKKIT, _26_4),
             PAPER_1_21_11 = new ServerSoftware(PAPER, _1_21_11),
             PAPER_26_1_1 = new ServerSoftware(PAPER, _26_1_1),
             PAPER_26_1_2 = new ServerSoftware(PAPER, _26_1_2),
@@ -184,7 +185,8 @@ public class ServerSoftware {
                             case "26.1.2-R0.1-SNAPSHOT": return CRAFTBUKKIT_26_1_2;
                             case "26.2-R0.1-SNAPSHOT": return CRAFTBUKKIT_26_2;
                             case "26.3-R0.1-SNAPSHOT": return CRAFTBUKKIT_26_3;
-                            default: return CRAFTBUKKIT_26_3;
+                            case "26.4-R0.1-SNAPSHOT": return CRAFTBUKKIT_26_4;
+                            default: return CRAFTBUKKIT_26_4;
                         }
                     }
                 }

@@ -3,8 +3,6 @@ package com.janboerman.invsee.spigot.addon.give.impl_1_21_9_R6;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
-import org.bukkit.craftbukkit.v1_21_R6.inventory.CraftItemFactory;
-
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.item.ItemArgument;
