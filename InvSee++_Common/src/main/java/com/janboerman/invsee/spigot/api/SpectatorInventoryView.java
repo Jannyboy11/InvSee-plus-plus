@@ -1,7 +1,5 @@
 package com.janboerman.invsee.spigot.api;
 
-import javax.annotation.Nullable;
-
 import com.janboerman.invsee.spigot.api.logging.Difference;
 import com.janboerman.invsee.spigot.api.target.Target;
 import com.janboerman.invsee.spigot.api.template.Mirror;
@@ -21,9 +19,9 @@ public interface SpectatorInventoryView<Slot> {
 
     /**
      * Get the difference tracked by this window.
-     * @return the difference
+     * @return the difference, or null if this inventory view does not track differences
      */
-    public @Nullable Difference getTrackedDifference();
+    public Difference getTrackedDifference();
 
     /**
      * Get the options this window was created with.
