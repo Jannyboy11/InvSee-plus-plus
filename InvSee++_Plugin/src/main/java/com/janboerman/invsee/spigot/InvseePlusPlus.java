@@ -81,10 +81,10 @@ public class InvseePlusPlus extends JavaPlugin implements com.janboerman.invsee.
 
         //initialisation
         final Scheduler scheduler = makeScheduler(this);
-        final NamesAndUUIDs lookup = new NamesAndUUIDs(this, scheduler);
         final OpenSpectatorsCache cache = new OpenSpectatorsCache();
-        Setup setup = Setup.setup(this, scheduler, lookup, cache);
+        Setup setup = Setup.setup(this, scheduler, cache);
         platform = setup.platform();
+        final NamesAndUUIDs lookup = setup.namesAndUUIDs();
         final OfflinePlayerProvider playerDatabase = setup.offlinePlayerProvider();
 
         //set up default creation options

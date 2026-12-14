@@ -76,6 +76,7 @@
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
             <version>1.21-R0.1-SNAPSHOT</version>
+<!--            <version>26.4.build.57-alpha</version>-->
             <scope>provided</scope>
         </dependency>
         <dependency>

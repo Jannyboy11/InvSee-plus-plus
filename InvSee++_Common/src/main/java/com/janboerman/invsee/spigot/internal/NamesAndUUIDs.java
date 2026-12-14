@@ -5,21 +5,18 @@ import com.janboerman.invsee.mojangapi.MojangAPI;
 import com.janboerman.invsee.spigot.api.InvseeAPI;
 import com.janboerman.invsee.spigot.api.Scheduler;
 import com.janboerman.invsee.spigot.api.resolve.*;
+import com.janboerman.invsee.spigot.internal.proxy.Proxy;
 import com.janboerman.invsee.spigot.internal.resolve.ResolveStrategyType;
 import com.janboerman.invsee.utils.CaseInsensitiveMap;
 import com.janboerman.invsee.utils.Maybe;
 import com.janboerman.invsee.utils.SynchronizedIterator;
 
 import org.bukkit.Server;
-import org.bukkit.configuration.Configuration;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Level;
 
 /**
  * Cache for player usernames and unique IDs.
@@ -31,17 +28,8 @@ import java.util.logging.Level;
 public class NamesAndUUIDs {
 
     //static members
-    protected static final boolean SPIGOT;
     protected static final boolean PAPER;
     static {
-        boolean configExists;
-        try {
-            Class.forName("org.spigotmc.SpigotConfig");
-            configExists = true;
-        } catch (ClassNotFoundException e) {
-            configExists = false;
-        }
-        SPIGOT = configExists;
 
         boolean paperParticleBuilder;
         try {
@@ -76,8 +64,7 @@ public class NamesAndUUIDs {
     /** The list of strategies used to resolve players' usernames. Strategies are attempted in order. */
     public final List<NameResolveStrategy> nameResolveStrategies;
 
-    private boolean bungeeCord = false, bungeeCordOnline = false;
-    private boolean velocity = false, velocityOnline = false;
+    private final Proxy proxy;
 
     final List<ResolveStrategyType> uuidResolveTypes;
     final List<ResolveStrategyType> nameResolveTypes;
@@ -87,40 +74,11 @@ public class NamesAndUUIDs {
 
     /** @deprecated internal api */
     @Deprecated
-    public NamesAndUUIDs(Plugin plugin, Scheduler scheduler) {
+    public NamesAndUUIDs(Plugin plugin, Scheduler scheduler, Proxy proxy) {
         Server server = plugin.getServer();
         this.plugin = plugin;
         this.scheduler = scheduler;
-
-        if (SPIGOT) {
-            Configuration spigotConfig = plugin.getServer().spigot().getConfig();
-            ConfigurationSection settings = spigotConfig.getConfigurationSection("settings");
-            if (settings != null) {
-                this.bungeeCord = this.bungeeCordOnline = settings.getBoolean("bungeecord", false); //assume bungee in online mode since Spigot does not specify this (Paper does).
-            }
-        }
-
-        if (PAPER) {
-            try {
-                YamlConfiguration paperConfig = plugin.getServer().spigot().getPaperConfig();
-                ConfigurationSection proxiesSection = paperConfig.getConfigurationSection("proxies");
-                if (proxiesSection != null) {
-                    //bungee
-                    ConfigurationSection bungeeSection = proxiesSection.getConfigurationSection("bungee-cord");
-                    if (bungeeSection != null) {
-                        this.bungeeCordOnline = this.bungeeCord && bungeeSection.getBoolean("online-mode", false);
-                    }
-                    //velocity
-                    ConfigurationSection velocitySection = proxiesSection.getConfigurationSection("velocity");
-                    if (velocitySection != null) {
-                        this.velocity = velocitySection.getBoolean("enabled", false);
-                        this.velocityOnline = this.velocity && velocitySection.getBoolean("online-mode", false);
-                    }
-                }
-            } catch (UnsupportedOperationException e/*can happen on Glowstone*/) {
-                plugin.getLogger().log(Level.WARNING, "Server acts as if it supports the paper config api, but it actually doesn't!", e);
-            }
-        }
+        this.proxy = proxy;
 
         this.uuidResolveStrategies = Collections.synchronizedList(new ArrayList<>());
         this.nameResolveStrategies = Collections.synchronizedList(new ArrayList<>());
@@ -143,7 +101,7 @@ public class NamesAndUUIDs {
         availableUuidResolveStrategies.put(ResolveStrategyType.PERMISSION_PLUGIN, new UUIDPermissionPluginStrategy(plugin, scheduler));
         availableNameResolveStrategies.put(ResolveStrategyType.PERMISSION_PLUGIN, new NamePermissionPluginStrategy(plugin, scheduler));
 
-        if (bungeeCord || velocity) {
+        if (proxy.isEnabled()) {
             availableUuidResolveStrategies.put(ResolveStrategyType.PROXY, new UUIDBungeeCordStrategy(plugin, scheduler));
             //there is no BungeeCord plugin message subchannel which can get a player name given a uuid.
             //the only way to do that currently is to 'get' a list of all players, and for every player in that list
@@ -200,7 +158,7 @@ public class NamesAndUUIDs {
 
     /** Is the server in online mode? This method will consider servers behind a proxy in online mode as online. */
     public final boolean onlineMode(Server server) {
-        return server.getOnlineMode() || bungeeCordOnline || velocityOnline;
+        return server.getOnlineMode() || (proxy.isEnabled() && proxy.isOnlineMode());
     }
 
     /** Get the known mappings from username to unique ID. */
