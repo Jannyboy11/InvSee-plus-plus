@@ -8,7 +8,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>give_impl_paper_26_4</artifactId>
-    <name>InvSee++ Give implementation for Paper 26.4</name>
+    <name>InvSee++ Give implementation for Paper 26.4.1</name>
 
     <properties>
         <!-- Keep in sync with impl_paper_26_4. -->

@@ -8,7 +8,7 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>impl_paper_26_4</artifactId>
-    <name>InvSee++ implementation for Paper 26.4</name>
+    <name>InvSee++ implementation for Paper 26.4.1</name>
 
     <properties>
         <!-- See https://repo.papermc.io/repository/maven-public/io/papermc/paper/dev-bundle/ -->
