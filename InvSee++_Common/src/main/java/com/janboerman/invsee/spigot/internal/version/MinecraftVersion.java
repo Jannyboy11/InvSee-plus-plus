@@ -19,7 +19,7 @@ public enum MinecraftVersion {
     _26_1, _26_1_1, _26_1_2,
     _26_2,
     _26_3,
-    _26_4;
+    _26_4, _26_4_1;
 
     @Override
     public String toString() {

@@ -320,8 +320,8 @@ class SetupImpl implements Setup {
         SUPPORTED.registerSupportedVersion(Impl_Paper_26_2::make, ServerSoftware.PAPER_26_2);
         SUPPORTED.registerSupportedVersion(Impl_26_3::make, ServerSoftware.CRAFTBUKKIT_26_3);
         SUPPORTED.registerSupportedVersion(Impl_Paper_26_3::make, ServerSoftware.PAPER_26_3);
-        SUPPORTED.registerSupportedVersion(Impl_26_4::make, ServerSoftware.CRAFTBUKKIT_26_4);
-        SUPPORTED.registerSupportedVersion(Impl_Paper_26_4::make, ServerSoftware.PAPER_26_4);
+        SUPPORTED.registerSupportedVersion(Impl_26_4::make, ServerSoftware.CRAFTBUKKIT_26_4, ServerSoftware.CRAFTBUKKIT_26_4_1);
+        SUPPORTED.registerSupportedVersion(Impl_Paper_26_4::make, ServerSoftware.PAPER_26_4, ServerSoftware.PAPER_26_4_1);
 
         final SetupProvider glowstoneProver = Impl_Glowstone::make;
         final MinecraftVersion[] minecraftVersions = MinecraftVersion.values();

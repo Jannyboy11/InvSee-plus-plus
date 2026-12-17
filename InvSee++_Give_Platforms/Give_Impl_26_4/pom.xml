@@ -8,10 +8,10 @@
     <modelVersion>4.0.0</modelVersion>
 
     <artifactId>give_impl_26_4</artifactId>
-    <name>InvSee++ Give implementation for CraftBukkit 26.4</name>
+    <name>InvSee++ Give implementation for CraftBukkit 26.4.1</name>
 
     <properties>
-        <bukkit.version>26.4-R0.1-SNAPSHOT</bukkit.version>
+        <bukkit.version>26.4.1-R0.1-SNAPSHOT</bukkit.version>
     </properties>
 
     <build>

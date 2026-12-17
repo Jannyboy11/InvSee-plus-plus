@@ -12,7 +12,7 @@
 
     <properties>
         <!-- Keep in sync with impl_paper_26_4. -->
-        <paper.version>26.4.build.57-alpha</paper.version>
+        <paper.version>26.4.1.build.73-alpha</paper.version>
     </properties>
 
     <pluginRepositories>
