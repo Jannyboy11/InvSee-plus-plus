@@ -6,12 +6,14 @@ import com.janboerman.invsee.spigot.api.InvseeAPI;
 import com.janboerman.invsee.spigot.api.MainSpectatorInventory;
 import com.janboerman.invsee.spigot.api.MainSpectatorInventoryView;
 import com.janboerman.invsee.spigot.api.response.*;
+import com.janboerman.invsee.spigot.api.event.SpectatorInventoryOpenEvent;
 import com.janboerman.invsee.spigot.api.target.Target;
 /*
 import com.janboerman.invsee.spigot.multiverseinventories.MultiverseInventoriesSeeApi;
 import com.janboerman.invsee.spigot.multiverseinventories.MviCommandArgs;
  */
 import com.janboerman.invsee.spigot.api.template.PlayerInventorySlot;
+import com.janboerman.invsee.spigot.internal.EventHelper;
 import com.janboerman.invsee.spigot.perworldinventory.PerWorldInventorySeeApi;
 import com.janboerman.invsee.spigot.perworldinventory.PwiCommandArgs;
 import com.janboerman.invsee.utils.Either;
@@ -136,9 +138,20 @@ public class InvseeCommandExecutor implements CommandExecutor {
 
         if (pwiFuture != null) {
             //PWI future is not null - open the inventory!
-            fut = pwiFuture.thenApply(response -> response.isSuccess()
-                        ? ((PerWorldInventorySeeApi) api).openMainSpectatorInventory(player, response.getInventory(), creationOptions)
-                        : OpenResponse.closed(NotOpenedReason.notCreated(response.getReason())));
+            fut = pwiFuture.thenApply(response -> {
+                if (!response.isSuccess()) {
+                    return OpenResponse.closed(NotOpenedReason.notCreated(response.getReason()));
+                }
+
+                MainSpectatorInventory spectatorInventory = response.getInventory();
+                Target inventoryTarget = Target.byGameProfile(spectatorInventory.getSpectatedPlayerId(), spectatorInventory.getSpectatedPlayerName());
+                SpectatorInventoryOpenEvent openEvent = EventHelper.callSpectatorInventoryOpenEvent(plugin.getServer(), player, inventoryTarget, false, creationOptions);
+                if (openEvent.isCancelled()) {
+                    return OpenResponse.closed(NotOpenedReason.spectatorInventoryOpenEventCancelled(openEvent));
+                }
+
+                return ((PerWorldInventorySeeApi) api).openMainSpectatorInventory(player, spectatorInventory, creationOptions);
+            });
         }
 
         //TODO else if (mviFuture != null) { ... }
@@ -166,7 +179,9 @@ public class InvseeCommandExecutor implements CommandExecutor {
             } else {
                 if (!response.isOpen()) {
                     NotOpenedReason notOpenedReason = response.getReason();
-                    if (notOpenedReason instanceof InventoryOpenEventCancelled) {
+                    if (notOpenedReason instanceof SpectatorInventoryOpenEventCancelled) {
+                        // The plugin that cancelled the SpectatorInventoryOpenEvent is responsible for informing the player.
+                    } else if (notOpenedReason instanceof InventoryOpenEventCancelled) {
                         player.sendMessage(ChatColor.RED + "Another plugin prevented you from spectating " + playerNameOrUUID + "'s inventory");
                     } else if (notOpenedReason instanceof InventoryNotCreated) {
                         NotCreatedReason notCreatedReason = ((InventoryNotCreated) notOpenedReason).getNotCreatedReason();

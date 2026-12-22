@@ -5,6 +5,7 @@ import com.janboerman.invsee.spigot.api.EnderSpectatorInventory;
 import com.janboerman.invsee.spigot.api.EnderSpectatorInventoryView;
 import com.janboerman.invsee.spigot.api.Exempt;
 import com.janboerman.invsee.spigot.api.InvseeAPI;
+import com.janboerman.invsee.spigot.api.event.SpectatorInventoryOpenEvent;
 import com.janboerman.invsee.spigot.api.response.ImplementationFault;
 import com.janboerman.invsee.spigot.api.response.InventoryNotCreated;
 import com.janboerman.invsee.spigot.api.response.InventoryOpenEventCancelled;
@@ -13,11 +14,13 @@ import com.janboerman.invsee.spigot.api.response.NotOpenedReason;
 import com.janboerman.invsee.spigot.api.response.OfflineSupportDisabled;
 import com.janboerman.invsee.spigot.api.response.OpenResponse;
 import com.janboerman.invsee.spigot.api.response.SpectateResponse;
+import com.janboerman.invsee.spigot.api.response.SpectatorInventoryOpenEventCancelled;
 import com.janboerman.invsee.spigot.api.response.TargetDoesNotExist;
 import com.janboerman.invsee.spigot.api.response.TargetHasExemptPermission;
 import com.janboerman.invsee.spigot.api.response.UnknownTarget;
 import com.janboerman.invsee.spigot.api.target.Target;
 import com.janboerman.invsee.spigot.api.template.EnderChestSlot;
+import com.janboerman.invsee.spigot.internal.EventHelper;
 import com.janboerman.invsee.spigot.perworldinventory.PerWorldInventorySeeApi;
 import com.janboerman.invsee.spigot.perworldinventory.ProfileId;
 import com.janboerman.invsee.spigot.perworldinventory.PwiCommandArgs;
@@ -113,9 +116,20 @@ public class EnderseeCommandExecutor implements CommandExecutor {
         CompletableFuture<OpenResponse<EnderSpectatorInventoryView>> fut;
 
         if (pwiFuture != null) {
-            fut = pwiFuture.thenApply(response -> response.isSuccess()
-                    ? ((PerWorldInventorySeeApi) api).openEnderSpectatorInventory(player, response.getInventory(), creationOptions)
-                    : OpenResponse.closed(NotOpenedReason.notCreated(response.getReason())));
+            fut = pwiFuture.thenApply(response -> {
+                if (!response.isSuccess()) {
+                    return OpenResponse.closed(NotOpenedReason.notCreated(response.getReason()));
+                }
+
+                EnderSpectatorInventory spectatorInventory = response.getInventory();
+                Target inventoryTarget = Target.byGameProfile(spectatorInventory.getSpectatedPlayerId(), spectatorInventory.getSpectatedPlayerName());
+                SpectatorInventoryOpenEvent openEvent = EventHelper.callSpectatorInventoryOpenEvent(plugin.getServer(), player, inventoryTarget, true, creationOptions);
+                if (openEvent.isCancelled()) {
+                    return OpenResponse.closed(NotOpenedReason.spectatorInventoryOpenEventCancelled(openEvent));
+                }
+
+                return ((PerWorldInventorySeeApi) api).openEnderSpectatorInventory(player, spectatorInventory, creationOptions);
+            });
         }
 
         //TODO else if (mviFuture != null) { ... }
@@ -140,7 +154,9 @@ public class EnderseeCommandExecutor implements CommandExecutor {
             } else {
                 if (!openResponse.isOpen()) {
                     NotOpenedReason notOpenedReason = openResponse.getReason();
-                    if (notOpenedReason instanceof InventoryOpenEventCancelled) {
+                    if (notOpenedReason instanceof SpectatorInventoryOpenEventCancelled) {
+                        // The plugin that cancelled the SpectatorInventoryOpenEvent is responsible for informing the player.
+                    } else if (notOpenedReason instanceof InventoryOpenEventCancelled) {
                         player.sendMessage(ChatColor.RED + "Another plugin prevented you from spectating " + playerNameOrUUID + "'s ender chest.");
                     } else if (notOpenedReason instanceof InventoryNotCreated) {
                         NotCreatedReason reason = ((InventoryNotCreated) notOpenedReason).getNotCreatedReason();

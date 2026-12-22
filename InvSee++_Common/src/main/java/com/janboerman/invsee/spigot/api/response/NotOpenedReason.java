@@ -1,5 +1,6 @@
 package com.janboerman.invsee.spigot.api.response;
 
+import com.janboerman.invsee.spigot.api.event.SpectatorInventoryOpenEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 
 /**
@@ -19,6 +20,10 @@ public interface NotOpenedReason {
 
     public static InventoryOpenEventCancelled inventoryOpenEventCancelled(InventoryOpenEvent event) {
         return new InventoryOpenEventCancelled(event);
+    }
+
+    public static SpectatorInventoryOpenEventCancelled spectatorInventoryOpenEventCancelled(SpectatorInventoryOpenEvent event) {
+        return new SpectatorInventoryOpenEventCancelled(event);
     }
 
     public static UnknownReason generic() {

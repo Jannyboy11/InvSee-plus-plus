@@ -5,11 +5,13 @@ import java.util.concurrent.*;
 import java.util.function.*;
 import java.util.logging.Level;
 
+import com.janboerman.invsee.spigot.api.event.SpectatorInventoryOpenEvent;
 import com.janboerman.invsee.spigot.api.logging.*;
 import com.janboerman.invsee.spigot.api.placeholder.PlaceholderPalette;
 import com.janboerman.invsee.spigot.api.response.*;
 import com.janboerman.invsee.spigot.api.target.Target;
 import com.janboerman.invsee.spigot.api.template.*;
+import com.janboerman.invsee.spigot.internal.EventHelper;
 import com.janboerman.invsee.spigot.internal.InvseePlatform;
 import com.janboerman.invsee.spigot.internal.NamesAndUUIDs;
 import com.janboerman.invsee.spigot.internal.OpenSpectatorsCache;
@@ -344,6 +346,10 @@ public class InvseeAPI {
     public final OpenResponse<MainSpectatorInventoryView> spectateInventory(Player spectator, HumanEntity target, CreationOptions<PlayerInventorySlot> options) {
         SpectateResponse<MainSpectatorInventory> response = mainSpectatorInventory(target, options);
         if (response.isSuccess()) {
+            SpectatorInventoryOpenEvent openEvent = EventHelper.callSpectatorInventoryOpenEvent(plugin.getServer(), spectator, Target.byPlayer(target), false, options);
+            if (openEvent.isCancelled()) {
+                return OpenResponse.closed(NotOpenedReason.spectatorInventoryOpenEventCancelled(openEvent));
+            }
             return platform.openMainSpectatorInventory(spectator, response.getInventory(), options);
         } else {
             return OpenResponse.closed(NotOpenedReason.notCreated(response.getReason()));
@@ -597,6 +603,10 @@ public class InvseeAPI {
     public final OpenResponse<EnderSpectatorInventoryView> spectateEnderChest(Player spectator, HumanEntity target, CreationOptions<EnderChestSlot> options) {
         SpectateResponse<EnderSpectatorInventory> response = enderSpectatorInventory(target, options);
         if (response.isSuccess()) {
+            SpectatorInventoryOpenEvent openEvent = EventHelper.callSpectatorInventoryOpenEvent(plugin.getServer(), spectator, Target.byPlayer(target), true, options);
+            if (openEvent.isCancelled()) {
+                return OpenResponse.closed(NotOpenedReason.spectatorInventoryOpenEventCancelled(openEvent));
+            }
             return platform.openEnderSpectatorInventory(spectator, response.getInventory(), options);
         } else {
             return OpenResponse.closed(NotOpenedReason.notCreated(response.getReason()));
@@ -830,8 +840,15 @@ public class InvseeAPI {
             if (throwable == null) {
                 if (response.isSuccess()) {
                     try {
-                        OpenResponse<MainSpectatorInventoryView> openResponse = platform.openMainSpectatorInventory(spectator, response.getInventory(), options);
-                        result.complete(openResponse);
+                        MainSpectatorInventory spectatorInventory = response.getInventory();
+                        Target target = Target.byGameProfile(spectatorInventory.getSpectatedPlayerId(), spectatorInventory.getSpectatedPlayerName());
+                        SpectatorInventoryOpenEvent openEvent = EventHelper.callSpectatorInventoryOpenEvent(plugin.getServer(), spectator, target, false, options);
+                        if (openEvent.isCancelled()) {
+                            result.complete(OpenResponse.closed(NotOpenedReason.spectatorInventoryOpenEventCancelled(openEvent)));
+                        } else {
+                            OpenResponse<MainSpectatorInventoryView> openResponse = platform.openMainSpectatorInventory(spectator, spectatorInventory, options);
+                            result.complete(openResponse);
+                        }
                     } catch (Throwable ex) {
                         result.completeExceptionally(ex);
                     }
@@ -851,8 +868,15 @@ public class InvseeAPI {
             if (throwable == null) {
                 if (response.isSuccess()) {
                     try {
-                        OpenResponse<EnderSpectatorInventoryView> openResponse = platform.openEnderSpectatorInventory(spectator, response.getInventory(), options);
-                        result.complete(openResponse);
+                        EnderSpectatorInventory spectatorInventory = response.getInventory();
+                        Target target = Target.byGameProfile(spectatorInventory.getSpectatedPlayerId(), spectatorInventory.getSpectatedPlayerName());
+                        SpectatorInventoryOpenEvent openEvent = EventHelper.callSpectatorInventoryOpenEvent(plugin.getServer(), spectator, target, true, options);
+                        if (openEvent.isCancelled()) {
+                            result.complete(OpenResponse.closed(NotOpenedReason.spectatorInventoryOpenEventCancelled(openEvent)));
+                        } else {
+                            OpenResponse<EnderSpectatorInventoryView> openResponse = platform.openEnderSpectatorInventory(spectator, spectatorInventory, options);
+                            result.complete(openResponse);
+                        }
                     } catch (Throwable ex) {
                         result.completeExceptionally(ex);
                     }
