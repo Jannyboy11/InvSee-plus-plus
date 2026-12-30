@@ -6,13 +6,7 @@ import com.janboerman.invsee.spigot.api.target.UniqueIdTarget;
 import com.janboerman.invsee.spigot.api.target.UsernameTarget;
 import com.janboerman.invsee.spigot.internal.permission.VaultPermissions;
 import com.janboerman.invsee.spigot.internal.permission.VaultUnlockedPermissions;
-import net.milkbowl.vault.permission.Permission;
 import org.bukkit.Server;
-import org.bukkit.plugin.RegisteredServiceProvider;
-import org.bukkit.plugin.ServicesManager;
-
-import java.util.Objects;
-import java.util.UUID;
 
 public class Exempt {
 
@@ -23,10 +17,11 @@ public class Exempt {
 
     private VaultPermissions vaultPermissions;
     private VaultUnlockedPermissions vaultUnlockedPermissions;
+    // TODO ServiceIOPermissions
 
     Exempt(Server server) {
-        // TODO implement logic to decide between the two implementations..
         vaultPermissions = new VaultPermissions(server);
+        vaultUnlockedPermissions = new VaultUnlockedPermissions(server);
     }
 
     public boolean isExemptedFromHavingMainInventorySpectated(Target target) {
@@ -42,12 +37,13 @@ public class Exempt {
             return ((PlayerTarget) target).getPlayer().hasPermission(permission);
         }
 
-        if (vaultPermissions.vaultPermissionEnabled()) {
-            if (target instanceof UniqueIdTarget) {
-                return vaultPermissions.vaultHasPermission(((UniqueIdTarget) target).getUniqueId(), permission);
-            } else if (target instanceof UsernameTarget) {
-                return vaultPermissions.vaultHasPermission(((UsernameTarget) target).getUsername(), permission);
-            }
+        if (vaultUnlockedPermissions.isEnabled() && target instanceof UniqueIdTarget) {
+            Boolean res = vaultUnlockedPermissions.hasPermission(target, permission);
+            if (res != null) return res;
+        }
+
+        if (vaultPermissions.isEnabled()) {
+            return vaultPermissions.hasPermission(target, permission);
         }
 
         return false;
@@ -67,12 +63,13 @@ public class Exempt {
             return ((PlayerTarget) target).getPlayer().hasPermission(permission);
         }
 
-        if (vaultPermissions.vaultPermissionEnabled()) {
-            if (target instanceof UniqueIdTarget) {
-                return vaultPermissions.vaultHasPermission(((UniqueIdTarget) target).getUniqueId(), world, permission);
-            } else if (target instanceof UsernameTarget) {
-                return vaultPermissions.vaultHasPermission(((UsernameTarget) target).getUsername(), world, permission);
-            }
+        if (vaultUnlockedPermissions.isEnabled() && target instanceof UniqueIdTarget) {
+            Boolean res = vaultUnlockedPermissions.hasPermission(target, world, permission);
+            if (res != null) return res;
+        }
+
+        if (vaultPermissions.isEnabled()) {
+            return vaultPermissions.hasPermission(target, world, permission);
         }
 
         return false;

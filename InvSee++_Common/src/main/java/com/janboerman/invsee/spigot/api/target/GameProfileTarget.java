@@ -15,9 +15,13 @@ public class GameProfileTarget extends UniqueIdTarget {
         this.userName = Objects.requireNonNull(username);
     }
 
+    public String getUserName() {
+        return userName;
+    }
+
     @Override
     public String toString() {
-        return userName;
+        return getUserName();
     }
 
 }

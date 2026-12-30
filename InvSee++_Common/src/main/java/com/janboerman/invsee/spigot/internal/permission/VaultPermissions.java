@@ -1,5 +1,8 @@
 package com.janboerman.invsee.spigot.internal.permission;
 
+import com.janboerman.invsee.spigot.api.target.Target;
+import com.janboerman.invsee.spigot.api.target.UniqueIdTarget;
+import com.janboerman.invsee.spigot.api.target.UsernameTarget;
 import net.milkbowl.vault.permission.Permission;
 import org.bukkit.Server;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -26,26 +29,46 @@ public final class VaultPermissions {
         }
     }
 
-
-    public boolean vaultPermissionEnabled() {
+    public boolean isEnabled() {
         return permission != null && permission.isEnabled();
     }
 
-    public boolean vaultHasPermission(UUID uniqueId, String permission) {
+    public boolean hasPermission(Target target, String permission) {
+        if (target instanceof UniqueIdTarget) {
+            return hasPermission(((UniqueIdTarget) target).getUniqueId(), permission);
+        } else if (target instanceof UsernameTarget) {
+            return hasPermission(((UsernameTarget) target).getUsername(), permission);
+        } else {
+            return false;
+        }
+    }
+
+    private boolean hasPermission(UUID uniqueId, String permission) {
         return this.permission.playerHas(server.getWorlds().get(0).getName(), server.getOfflinePlayer(uniqueId), permission);
     }
 
     @Deprecated
-    public boolean vaultHasPermission(String username, String permission) {
+    private boolean hasPermission(String username, String permission) {
         return this.permission.playerHas(server.getWorlds().get(0).getName(), username, permission);
     }
 
-    public boolean vaultHasPermission(UUID uniqueId, String world, String permission) {
+
+    public boolean hasPermission(Target target, String world, String permission) {
+        if (target instanceof UniqueIdTarget) {
+            return hasPermission(((UniqueIdTarget) target).getUniqueId(), world, permission);
+        } else if (target instanceof UsernameTarget) {
+            return hasPermission(((UsernameTarget) target).getUsername(), world, permission);
+        } else {
+            return false;
+        }
+    }
+
+    private boolean hasPermission(UUID uniqueId, String world, String permission) {
         return this.permission.playerHas(world, server.getOfflinePlayer(uniqueId), permission);
     }
 
     @Deprecated
-    public boolean vaultHasPermission(String username, String world, String permission) {
+    private boolean hasPermission(String username, String world, String permission) {
         return this.permission.playerHas(world, username, permission);
     }
 }

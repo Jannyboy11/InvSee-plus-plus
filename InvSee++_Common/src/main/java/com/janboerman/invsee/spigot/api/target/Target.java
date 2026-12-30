@@ -5,6 +5,7 @@ import org.bukkit.entity.HumanEntity;
 import java.util.UUID;
 
 /** Abstraction for (possibly offline) target players. */
+// would like this to be sealed..
 public interface Target {
 
     /** Create the target by their username. */
