@@ -8,6 +8,8 @@ import com.janboerman.invsee.spigot.internal.permission.VaultPermissions;
 import com.janboerman.invsee.spigot.internal.permission.VaultUnlockedPermissions;
 import org.bukkit.Server;
 
+import java.util.concurrent.CompletableFuture;
+
 public class Exempt {
 
     private static final String EXEMPT_INVENTORY = "invseeplusplus.exempt.invsee";
@@ -15,14 +17,20 @@ public class Exempt {
     public static final String BYPASS_EXEMPT_INVENTORY = "invseeplusplus.bypass-exempt.invsee";
     public static final String BYPASS_EXEMPT_ENDERCHEST = "invseeplusplus.bypass-exempt.endersee";
 
-    private VaultPermissions vaultPermissions;
-    private VaultUnlockedPermissions vaultUnlockedPermissions;
+    private final Scheduler scheduler;
+
+    private final VaultPermissions vaultPermissions;
+    private final VaultUnlockedPermissions vaultUnlockedPermissions;
     // TODO ServiceIOPermissions
 
-    Exempt(Server server) {
+    Exempt(Server server, Scheduler scheduler) {
+        this.scheduler = scheduler;
         vaultPermissions = new VaultPermissions(server);
         vaultUnlockedPermissions = new VaultUnlockedPermissions(server);
     }
+
+
+    // global
 
     public boolean isExemptedFromHavingMainInventorySpectated(Target target) {
         return isExempted(target, EXEMPT_INVENTORY);
@@ -49,6 +57,24 @@ public class Exempt {
         return false;
     }
 
+    private CompletableFuture<Boolean> hasExemptPermissionAsync(Target target, String permission) {
+        if (target instanceof UsernameTarget || !vaultUnlockedPermissions.isEnabled()) {
+            return CompletableFuture.supplyAsync(() -> isExempted(target, permission), scheduler::executeAsync);
+        } else {
+            return vaultUnlockedPermissions.hasPermissionAsync(target, permission);
+        }
+    }
+
+    public CompletableFuture<Boolean> isExemptedFromHavingMainInventorySpectatedAsync(Target target) {
+        return hasExemptPermissionAsync(target, EXEMPT_INVENTORY);
+    }
+
+    public CompletableFuture<Boolean> isExemptedFromHavingEnderInventorySpectatedAsync(Target target) {
+        return hasExemptPermissionAsync(target, EXEMPT_ENDERCHEST);
+    }
+
+
+    // world-specific
 
     public boolean isExemptedFromHavingMainInventorySpectated(Target target, String world) {
         return isExempted(target, world, EXEMPT_INVENTORY);
@@ -73,6 +99,22 @@ public class Exempt {
         }
 
         return false;
+    }
+
+    private CompletableFuture<Boolean> hasExemptPermissionAsync(Target target, String world, String permission) {
+        if (target instanceof UsernameTarget || !vaultUnlockedPermissions.isEnabled()) {
+            return CompletableFuture.supplyAsync(() -> isExempted(target, world, permission), scheduler::executeAsync);
+        } else {
+            return vaultUnlockedPermissions.hasPermissionAsync(target, world, permission);
+        }
+    }
+
+    public CompletableFuture<Boolean> isExemptedFromHavingMainInventorySpectatedAsync(Target target, String world) {
+        return hasExemptPermissionAsync(target, world, EXEMPT_INVENTORY);
+    }
+
+    public CompletableFuture<Boolean> isExemptedFromHavingEnderInventorySpectatedAsync(Target target, String world) {
+        return hasExemptPermissionAsync(target, world, EXEMPT_ENDERCHEST);
     }
 
 }
