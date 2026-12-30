@@ -4,6 +4,7 @@ import com.janboerman.invsee.spigot.api.target.*;
 import com.janboerman.invsee.spigot.internal.permission.VaultPermissions;
 import com.janboerman.invsee.spigot.internal.permission.VaultUnlockedPermissions;
 import org.bukkit.Server;
+import org.bukkit.plugin.Plugin;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -20,12 +21,21 @@ public class Exempt {
     private final VaultUnlockedPermissions vaultUnlockedPermissions;
     // TODO ServiceIOPermissions
 
-    Exempt(Server server, Scheduler scheduler) {
+    Exempt(Plugin plugin, Scheduler scheduler) {
+        Server server = plugin.getServer();
         this.scheduler = scheduler;
         vaultPermissions = new VaultPermissions(server);
         vaultUnlockedPermissions = new VaultUnlockedPermissions(server);
-    }
 
+        if (vaultUnlockedPermissions.isEnabled()) {
+            plugin.getLogger().info("Using VaultUnlocked for checking permissions of offline players.");
+        } else if (vaultPermissions.isEnabled()) {
+            plugin.getLogger().info("Using Vault for checking permissions of offline players.");
+        } else {
+            plugin.getLogger().warning("Cannot exempt permissions of offline players because neither Vault nor VaultUnlocked are installed.");
+        }
+    }
+    
 
     // global
 

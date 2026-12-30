@@ -88,7 +88,7 @@ public class InvseeAPI {
         this.platform = Objects.requireNonNull(platform == null ? getPlatform() : platform);
         this.scheduler = Objects.requireNonNull(scheduler);
         this.openSpectatorsCache = Objects.requireNonNull(openSpectatorsCache);
-        this.exempt = new Exempt(plugin.getServer(), scheduler);
+        this.exempt = new Exempt(plugin, scheduler);
 
         registerListeners();
 
