@@ -10,10 +10,7 @@ import com.janboerman.invsee.spigot.api.InvseeAPI;
 import com.janboerman.invsee.spigot.api.MainSpectatorInventory;
 import com.janboerman.invsee.spigot.api.response.NotCreatedReason;
 import com.janboerman.invsee.spigot.api.response.SpectateResponse;
-import com.janboerman.invsee.spigot.api.target.PlayerTarget;
-import com.janboerman.invsee.spigot.api.target.Target;
-import com.janboerman.invsee.spigot.api.target.UniqueIdTarget;
-import com.janboerman.invsee.spigot.api.target.UsernameTarget;
+import com.janboerman.invsee.spigot.api.target.*;
 import com.janboerman.invsee.spigot.api.template.EnderChestSlot;
 import com.janboerman.invsee.spigot.api.template.PlayerInventorySlot;
 
@@ -52,10 +49,8 @@ final class TargetUtil {
     }
 
     static boolean isOnline(Server server, Target target) {
-        if (target instanceof PlayerTarget) {
-            return server.getPlayer(((PlayerTarget) target).getPlayer().getUniqueId()) != null;
-        } else if (target instanceof UniqueIdTarget) {
-            return server.getPlayer(((UniqueIdTarget) target).getUniqueId()) != null;
+        if (target instanceof UUIDTarget) {
+            return server.getPlayer(((UUIDTarget) target).getUniqueId()) != null;
         } else if (target instanceof UsernameTarget) {
             return server.getPlayerExact(((UsernameTarget) target).getUsername()) != null;
         } else {
@@ -67,6 +62,11 @@ final class TargetUtil {
         final CreationOptions<PlayerInventorySlot> creationOptions = executor.map(player -> api.mainInventoryCreationOptions(player)).orElseGet(() -> api.mainInventoryCreationOptions());
         if (target instanceof PlayerTarget) {
             return CompletableFuture.completedFuture(api.mainSpectatorInventory(((PlayerTarget) target).getPlayer(), creationOptions));
+        } else if (target instanceof GameProfileTarget) {
+            GameProfileTarget gameProfileTarget = (GameProfileTarget) target;
+            UUID uuid = gameProfileTarget.getUniqueId();
+            String userName = gameProfileTarget.getUserName();
+            return api.mainSpectatorInventory(uuid, userName, creationOptions);
         } else if (target instanceof UniqueIdTarget) {
             UniqueIdTarget uuidTarget = (UniqueIdTarget) target;
             UUID uuid = uuidTarget.getUniqueId();
@@ -83,6 +83,11 @@ final class TargetUtil {
         final CreationOptions<EnderChestSlot> creationOptions = executor.map(player -> api.enderInventoryCreationOptions(player)).orElseGet(() -> api.enderInventoryCreationOptions());
         if (target instanceof PlayerTarget) {
             return CompletableFuture.completedFuture(api.enderSpectatorInventory(((PlayerTarget) target).getPlayer(), creationOptions));
+        } else if (target instanceof GameProfileTarget) {
+            GameProfileTarget gameProfileTarget = (GameProfileTarget) target;
+            UUID uuid = gameProfileTarget.getUniqueId();
+            String userName = gameProfileTarget.getUserName();
+            return api.enderSpectatorInventory(uuid, userName, creationOptions);
         } else if (target instanceof UniqueIdTarget) {
             UniqueIdTarget uuidTarget = (UniqueIdTarget) target;
             UUID uuid = uuidTarget.getUniqueId();

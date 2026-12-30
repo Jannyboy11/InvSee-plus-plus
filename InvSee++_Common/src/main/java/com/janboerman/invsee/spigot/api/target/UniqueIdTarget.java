@@ -3,7 +3,7 @@ package com.janboerman.invsee.spigot.api.target;
 import java.util.Objects;
 import java.util.UUID;
 
-public class UniqueIdTarget implements Target {
+public class UniqueIdTarget implements UUIDTarget {
 
     private final UUID uniqueId;
 

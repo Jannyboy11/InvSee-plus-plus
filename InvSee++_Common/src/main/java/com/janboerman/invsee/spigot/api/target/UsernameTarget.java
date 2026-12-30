@@ -12,6 +12,7 @@ public class UsernameTarget implements Target {
         this.username = Objects.requireNonNull(username);
     }
 
+    /** Get the target player's username. */
     public String getUsername() {
         return username;
     }

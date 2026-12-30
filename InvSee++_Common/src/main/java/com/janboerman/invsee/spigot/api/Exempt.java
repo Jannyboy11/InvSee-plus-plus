@@ -1,9 +1,6 @@
 package com.janboerman.invsee.spigot.api;
 
-import com.janboerman.invsee.spigot.api.target.PlayerTarget;
-import com.janboerman.invsee.spigot.api.target.Target;
-import com.janboerman.invsee.spigot.api.target.UniqueIdTarget;
-import com.janboerman.invsee.spigot.api.target.UsernameTarget;
+import com.janboerman.invsee.spigot.api.target.*;
 import com.janboerman.invsee.spigot.internal.permission.VaultPermissions;
 import com.janboerman.invsee.spigot.internal.permission.VaultUnlockedPermissions;
 import org.bukkit.Server;
@@ -45,7 +42,7 @@ public class Exempt {
             return ((PlayerTarget) target).getPlayer().hasPermission(permission);
         }
 
-        if (vaultUnlockedPermissions.isEnabled() && target instanceof UniqueIdTarget) {
+        if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             Boolean res = vaultUnlockedPermissions.hasPermission(target, permission);
             if (res != null) return res;
         }
@@ -76,10 +73,12 @@ public class Exempt {
 
     // world-specific
 
+    // no longer called internally, but kept around for api purposes.
     public boolean isExemptedFromHavingMainInventorySpectated(Target target, String world) {
         return isExempted(target, world, EXEMPT_INVENTORY);
     }
 
+    // no longer called internally, but kept around for api purposes.
     public boolean isExemptedFromHavingEnderchestSpectated(Target target, String world) {
         return isExempted(target, world, EXEMPT_ENDERCHEST);
     }
@@ -89,7 +88,7 @@ public class Exempt {
             return ((PlayerTarget) target).getPlayer().hasPermission(permission);
         }
 
-        if (vaultUnlockedPermissions.isEnabled() && target instanceof UniqueIdTarget) {
+        if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             Boolean res = vaultUnlockedPermissions.hasPermission(target, world, permission);
             if (res != null) return res;
         }

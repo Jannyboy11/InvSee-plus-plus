@@ -78,8 +78,8 @@ public final class VaultUnlockedPermissions {
         } else if (target instanceof GameProfileTarget) {
             GameProfileTarget gameProfileTarget = (GameProfileTarget) target;
             return Subject.player(gameProfileTarget.getUniqueId(), gameProfileTarget.getUserName());
-        } else if (target instanceof UniqueIdTarget) {
-            UniqueIdTarget uuidTarget = (UniqueIdTarget) target;
+        } else if (target instanceof UUIDTarget) {
+            UUIDTarget uuidTarget = (UUIDTarget) target;
             return Subject.player(uuidTarget.getUniqueId(), null);
         } else {
             throw new UnsupportedOperationException("UsernameTarget not supported for offline permission lookup.");

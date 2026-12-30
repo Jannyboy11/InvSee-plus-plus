@@ -1,6 +1,7 @@
 package com.janboerman.invsee.spigot.internal.permission;
 
 import com.janboerman.invsee.spigot.api.target.Target;
+import com.janboerman.invsee.spigot.api.target.UUIDTarget;
 import com.janboerman.invsee.spigot.api.target.UniqueIdTarget;
 import com.janboerman.invsee.spigot.api.target.UsernameTarget;
 import net.milkbowl.vault.permission.Permission;
@@ -34,8 +35,8 @@ public final class VaultPermissions {
     }
 
     public boolean hasPermission(Target target, String permission) {
-        if (target instanceof UniqueIdTarget) {
-            return hasPermission(((UniqueIdTarget) target).getUniqueId(), permission);
+        if (target instanceof UUIDTarget) {
+            return hasPermission(((UUIDTarget) target).getUniqueId(), permission);
         } else if (target instanceof UsernameTarget) {
             return hasPermission(((UsernameTarget) target).getUsername(), permission);
         } else {
@@ -54,8 +55,8 @@ public final class VaultPermissions {
 
 
     public boolean hasPermission(Target target, String world, String permission) {
-        if (target instanceof UniqueIdTarget) {
-            return hasPermission(((UniqueIdTarget) target).getUniqueId(), world, permission);
+        if (target instanceof UUIDTarget) {
+            return hasPermission(((UUIDTarget) target).getUniqueId(), world, permission);
         } else if (target instanceof UsernameTarget) {
             return hasPermission(((UsernameTarget) target).getUsername(), world, permission);
         } else {
