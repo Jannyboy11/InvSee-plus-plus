@@ -3,12 +3,14 @@ package com.janboerman.invsee.spigot.api.target;
 import org.bukkit.entity.HumanEntity;
 
 import java.util.Objects;
+import java.util.UUID;
 
-public class PlayerTarget implements Target {
+public class PlayerTarget implements UUIDTarget {
 
     private final HumanEntity player;
 
     /** @deprecated Use {@link Target#byPlayer(HumanEntity)} instead. */
+    @Deprecated
     public PlayerTarget(HumanEntity player) {
         this.player = Objects.requireNonNull(player);
     }
@@ -36,4 +38,8 @@ public class PlayerTarget implements Target {
         return Objects.equals(this.getPlayer(), that.getPlayer());
     }
 
+    @Override
+    public UUID getUniqueId() {
+        return getPlayer().getUniqueId();
+    }
 }

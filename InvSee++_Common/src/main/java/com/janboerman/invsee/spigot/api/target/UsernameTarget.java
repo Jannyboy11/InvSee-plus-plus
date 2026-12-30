@@ -7,10 +7,12 @@ public class UsernameTarget implements Target {
     private final String username;
 
     /** @deprecated Use {@link Target#byUsername(String)} instead. */
+    @Deprecated
     public UsernameTarget(String username) {
         this.username = Objects.requireNonNull(username);
     }
 
+    /** Get the target player's username. */
     public String getUsername() {
         return username;
     }

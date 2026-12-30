@@ -1,15 +1,14 @@
 package com.janboerman.invsee.spigot.api.target;
 
-import com.janboerman.invsee.utils.UUIDHelper;
-
 import java.util.Objects;
 import java.util.UUID;
 
-public class UniqueIdTarget implements Target {
+public class UniqueIdTarget implements UUIDTarget {
 
     private final UUID uniqueId;
 
     /** @deprecated Use {@link Target#byUniqueId(UUID)} instead. */
+    @Deprecated
     public UniqueIdTarget(UUID uniqueId) {
         this.uniqueId = Objects.requireNonNull(uniqueId);
     }

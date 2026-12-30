@@ -88,7 +88,7 @@ public class InvseeAPI {
         this.platform = Objects.requireNonNull(platform == null ? getPlatform() : platform);
         this.scheduler = Objects.requireNonNull(scheduler);
         this.openSpectatorsCache = Objects.requireNonNull(openSpectatorsCache);
-        this.exempt = new Exempt(plugin.getServer());
+        this.exempt = new Exempt(plugin, scheduler);
 
         registerListeners();
 
@@ -436,13 +436,13 @@ public class InvseeAPI {
             // See: https://www.spigotmc.org/threads/invsee.456148/page-5#post-4371623
             isExemptedFuture = CompletableFuture.completedFuture(false);
         } else {
-            isExemptedFuture = CompletableFuture.supplyAsync(() -> exempt.isExemptedFromHavingMainInventorySpectated(target), scheduler::executeAsync);
+            isExemptedFuture = exempt.isExemptedFromHavingMainInventorySpectatedAsync(target);
         }
 
         final CompletableFuture<Optional<UUID>> uuidFuture = fetchUniqueId(targetName);
 
         final CompletableFuture<Either<NotCreatedReason, UUID>> combinedFuture = isExemptedFuture.thenCompose(isExempted -> {
-            if (isExempted) {
+            if (isExempted != null && isExempted) {
                 return CompletableFuture.completedFuture(Either.left(NotCreatedReason.targetHasExemptPermission(target)));
             } else {
                 return uuidFuture.thenApply(optionalUuid -> {
@@ -533,11 +533,11 @@ public class InvseeAPI {
             isExemptedFuture = CompletableFuture.completedFuture(false);
         } else {
             //make LuckPerms happy by doing the permission lookup async. I am not sure how well other permission plugins handle this, but everybody uses LuckPerms nowadays so...
-            isExemptedFuture = CompletableFuture.supplyAsync(() -> exempt.isExemptedFromHavingMainInventorySpectated(target), scheduler::executeAsync);
+            isExemptedFuture = exempt.isExemptedFromHavingMainInventorySpectatedAsync(target);
         }
 
         final CompletableFuture<Optional<NotCreatedReason>> reasonFuture = isExemptedFuture.thenApply(isExempted -> {
-            if (isExempted) {
+            if (isExempted != null && isExempted) {
                 return Optional.of(NotCreatedReason.targetHasExemptPermission(target));
             } else {
                 return Optional.empty();
@@ -689,13 +689,13 @@ public class InvseeAPI {
             // See: https://www.spigotmc.org/threads/invsee.456148/page-5#post-4371623
             isExemptedFuture = CompletableFuture.completedFuture(false);
         } else {
-            isExemptedFuture = CompletableFuture.supplyAsync(() -> exempt.isExemptedFromHavingEnderchestSpectated(target), scheduler::executeAsync);
+            isExemptedFuture = exempt.isExemptedFromHavingEnderchestSpectatedAsync(target);
         }
 
         final CompletableFuture<Optional<UUID>> uuidFuture = fetchUniqueId(targetName);
 
         final CompletableFuture<Either<NotCreatedReason, UUID>> combinedFuture = isExemptedFuture.thenCompose(isExempted -> {
-            if (isExempted) {
+            if (isExempted != null && isExempted) {
                 return CompletableFuture.completedFuture(Either.left(NotCreatedReason.targetHasExemptPermission(target)));
             } else {
                 return uuidFuture.thenApply(optionalUuid -> {
@@ -782,11 +782,11 @@ public class InvseeAPI {
             isExemptedFuture = CompletableFuture.completedFuture(false);
         } else {
             //make LuckPerms happy by doing the permission lookup async. I am not sure how well other permission plugins handle this, but everybody uses LuckPerms nowadays so...
-            isExemptedFuture = CompletableFuture.supplyAsync(() -> exempt.isExemptedFromHavingEnderchestSpectated(target), scheduler::executeAsync);
+            isExemptedFuture = exempt.isExemptedFromHavingEnderchestSpectatedAsync(target);
         }
 
         final CompletableFuture<Optional<NotCreatedReason>> reasonFuture = isExemptedFuture.thenApply(isExempted -> {
-            if (isExempted) {
+            if (isExempted != null && isExempted) {
                 return Optional.of(NotCreatedReason.targetHasExemptPermission(target));
             } else {
                 return Optional.empty();

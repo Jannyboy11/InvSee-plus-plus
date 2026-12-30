@@ -14,7 +14,6 @@ import com.janboerman.invsee.spigot.api.response.OpenResponse;
 import com.janboerman.invsee.spigot.api.response.SaveResponse;
 import com.janboerman.invsee.spigot.api.response.SpectateResponse;
 import com.janboerman.invsee.spigot.api.target.Target;
-import com.janboerman.invsee.spigot.api.target.UniqueIdTarget;
 import com.janboerman.invsee.spigot.api.template.EnderChestSlot;
 import com.janboerman.invsee.spigot.api.template.Mirror;
 import com.janboerman.invsee.spigot.api.template.PlayerInventorySlot;
@@ -25,6 +24,7 @@ import com.janboerman.invsee.spigot.internal.OpenSpectatorsCache;
 import com.janboerman.invsee.spigot.api.Scheduler;
 import com.janboerman.invsee.spigot.internal.inventory.Personal;
 import com.janboerman.invsee.utils.Compat;
+import com.janboerman.invsee.utils.CompletableFutureHelper;
 import me.ebonjaeger.perworldinventory.Group;
 import me.ebonjaeger.perworldinventory.data.PlayerProfile;
 import me.ebonjaeger.perworldinventory.data.ProfileKey;
@@ -53,8 +53,8 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public class PerWorldInventorySeeApi extends InvseeAPI implements InvseePlatform {
 
@@ -467,16 +467,18 @@ public class PerWorldInventorySeeApi extends InvseeAPI implements InvseePlatform
         return saveEnderChest(enderChest, profileKey, saveVanilla);
     }
 
-    private CompletableFuture<Boolean> isTargetExempted(ProfileKey profileKey, Target target, BiPredicate<Target, String> isExempted) {
+    private CompletableFuture<Boolean> isTargetExemptedFromHavingMainInventorySpectated(ProfileKey profileKey, Target target) {
         Set<String> worlds = Compat.setCopy(profileKey.getGroup().getWorlds());
-        // force async for LuckPerms.
-        Executor executor =  plugin.getServer().getPluginManager().isPluginEnabled("LuckPerms")
-                ? scheduler::executeAsync
-                : target instanceof UniqueIdTarget
-                        ? runnable -> scheduler.executeSyncPlayer(((UniqueIdTarget) target).getUniqueId(), runnable, () -> {})
-                        : scheduler::executeSyncGlobal;
-        return CompletableFuture.supplyAsync(() -> worlds.stream().anyMatch(world -> isExempted.test(target, world)), executor);
+        List<CompletableFuture<Boolean>> futures = worlds.stream().map(world -> exempt.isExemptedFromHavingMainInventorySpectatedAsync(target, world)).collect(Collectors.toList());
+        return CompletableFutureHelper.any(futures);
     }
+
+    private CompletableFuture<Boolean> isTargetExemptedFromHavingEnderInventorySpectated(ProfileKey profileKey, Target target) {
+        Set<String> worlds = Compat.setCopy(profileKey.getGroup().getWorlds());
+        List<CompletableFuture<Boolean>> futures = worlds.stream().map(world -> exempt.isExemptedFromHavingEnderchestSpectatedAsync(target, world)).collect(Collectors.toList());
+        return CompletableFutureHelper.any(futures);
+    }
+
 
     public CompletableFuture<SpectateResponse<MainSpectatorInventory>> createOfflineInventory(UUID playerId, String playerName, CreationOptions<PlayerInventorySlot> options, ProfileKey profileKey) {
         return createOfflineInventory(playerId, playerName, options, profileKey, pwiHook.isGroupManagedByPWI(profileKey.getGroup()));
@@ -487,11 +489,11 @@ public class PerWorldInventorySeeApi extends InvseeAPI implements InvseePlatform
 
         //check whether the player is not exempted.
         final Target target = Target.byGameProfile(playerId, playerName);
-        CompletableFuture<Boolean> exempted = isTargetExempted(profileKey, target, exempt::isExemptedFromHavingMainInventorySpectated);
+        CompletableFuture<Boolean> exempted = isTargetExemptedFromHavingMainInventorySpectated(profileKey, target);
 
         //try non-managed
         CompletableFuture<SpectateResponse<MainSpectatorInventory>> fromVanillaStorageOfflineInv = exempted.thenCompose(isExempted -> {
-            if (isExempted) return CompletableFuture.completedFuture(SpectateResponse.fail(NotCreatedReason.targetHasExemptPermission(target)));
+            if (isExempted != null && isExempted) return CompletableFuture.completedFuture(SpectateResponse.fail(NotCreatedReason.targetHasExemptPermission(target)));
             else return wrapped.createOfflineInventory(playerId, playerName, options);
         });
         if (!pwiHook.pwiManagedInventories()) return fromVanillaStorageOfflineInv;
@@ -610,11 +612,11 @@ public class PerWorldInventorySeeApi extends InvseeAPI implements InvseePlatform
 
         //check whether the player is not exempted.
         final Target target = Target.byGameProfile(playerId, playerName);
-        CompletableFuture<Boolean> exempted = isTargetExempted(profileKey, target, exempt::isExemptedFromHavingEnderchestSpectated);
+        CompletableFuture<Boolean> exempted = isTargetExemptedFromHavingEnderInventorySpectated(profileKey, target);
 
         //try non-managed
         CompletableFuture<SpectateResponse<EnderSpectatorInventory>> nonPwiEnderSpectatorFuture = exempted.thenCompose(isExempted -> {
-            if (isExempted) return CompletableFuture.completedFuture(SpectateResponse.fail(NotCreatedReason.targetHasExemptPermission(target)));
+            if (isExempted != null && isExempted) return CompletableFuture.completedFuture(SpectateResponse.fail(NotCreatedReason.targetHasExemptPermission(target)));
             else return wrapped.createOfflineEnderChest(playerId, playerName, options);
         });
         if (!pwiHook.pwiManagedEnderChests()) return nonPwiEnderSpectatorFuture;
