@@ -475,7 +475,7 @@ public class PerWorldInventorySeeApi extends InvseeAPI implements InvseePlatform
 
     private CompletableFuture<Boolean> isTargetExemptedFromHavingEnderInventorySpectated(ProfileKey profileKey, Target target) {
         Set<String> worlds = Compat.setCopy(profileKey.getGroup().getWorlds());
-        List<CompletableFuture<Boolean>> futures = worlds.stream().map(world -> exempt.isExemptedFromHavingEnderInventorySpectatedAsync(target, world)).collect(Collectors.toList());
+        List<CompletableFuture<Boolean>> futures = worlds.stream().map(world -> exempt.isExemptedFromHavingEnderchestSpectatedAsync(target, world)).collect(Collectors.toList());
         return CompletableFutureHelper.any(futures);
     }
 

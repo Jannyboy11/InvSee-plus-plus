@@ -66,7 +66,7 @@ public class Exempt {
         return hasExemptPermissionAsync(target, EXEMPT_INVENTORY);
     }
 
-    public CompletableFuture<Boolean> isExemptedFromHavingEnderInventorySpectatedAsync(Target target) {
+    public CompletableFuture<Boolean> isExemptedFromHavingEnderchestSpectatedAsync(Target target) {
         return hasExemptPermissionAsync(target, EXEMPT_ENDERCHEST);
     }
 
@@ -74,11 +74,13 @@ public class Exempt {
     // world-specific
 
     // no longer called internally, but kept around for api purposes.
+    // may deprecate is once we have our own Context abstraction, see https://github.com/Jannyboy11/InvSee-plus-plus/issues/71
     public boolean isExemptedFromHavingMainInventorySpectated(Target target, String world) {
         return isExempted(target, world, EXEMPT_INVENTORY);
     }
 
     // no longer called internally, but kept around for api purposes.
+    // may deprecate is once we have our own Context abstraction, see https://github.com/Jannyboy11/InvSee-plus-plus/issues/71
     public boolean isExemptedFromHavingEnderchestSpectated(Target target, String world) {
         return isExempted(target, world, EXEMPT_ENDERCHEST);
     }
@@ -112,7 +114,7 @@ public class Exempt {
         return hasExemptPermissionAsync(target, world, EXEMPT_INVENTORY);
     }
 
-    public CompletableFuture<Boolean> isExemptedFromHavingEnderInventorySpectatedAsync(Target target, String world) {
+    public CompletableFuture<Boolean> isExemptedFromHavingEnderchestSpectatedAsync(Target target, String world) {
         return hasExemptPermissionAsync(target, world, EXEMPT_ENDERCHEST);
     }
 

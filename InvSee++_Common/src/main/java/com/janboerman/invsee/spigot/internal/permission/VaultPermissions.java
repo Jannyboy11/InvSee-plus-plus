@@ -14,13 +14,15 @@ import java.util.UUID;
 
 public final class VaultPermissions {
 
-    private Server server;
-
-    private Permission permission;
+    // final to ensure thread visibility.
+    private final Server server;
+    // final to ensure thread visibility.
+    private final Permission permission;
 
     public VaultPermissions(Server server) {
         this.server = Objects.requireNonNull(server);
 
+        Permission permission = null;
         if (server.getPluginManager().isPluginEnabled("Vault")) {
             ServicesManager servicesManager = server.getServicesManager();
             RegisteredServiceProvider<Permission> provider = servicesManager.getRegistration(Permission.class);
@@ -28,6 +30,7 @@ public final class VaultPermissions {
                 permission = provider.getProvider();
             }
         }
+        this.permission = permission;
     }
 
     public boolean isEnabled() {

@@ -689,7 +689,7 @@ public class InvseeAPI {
             // See: https://www.spigotmc.org/threads/invsee.456148/page-5#post-4371623
             isExemptedFuture = CompletableFuture.completedFuture(false);
         } else {
-            isExemptedFuture = exempt.isExemptedFromHavingEnderInventorySpectatedAsync(target);
+            isExemptedFuture = exempt.isExemptedFromHavingEnderchestSpectatedAsync(target);
         }
 
         final CompletableFuture<Optional<UUID>> uuidFuture = fetchUniqueId(targetName);
@@ -782,7 +782,7 @@ public class InvseeAPI {
             isExemptedFuture = CompletableFuture.completedFuture(false);
         } else {
             //make LuckPerms happy by doing the permission lookup async. I am not sure how well other permission plugins handle this, but everybody uses LuckPerms nowadays so...
-            isExemptedFuture = exempt.isExemptedFromHavingEnderInventorySpectatedAsync(target);
+            isExemptedFuture = exempt.isExemptedFromHavingEnderchestSpectatedAsync(target);
         }
 
         final CompletableFuture<Optional<NotCreatedReason>> reasonFuture = isExemptedFuture.thenApply(isExempted -> {

@@ -17,9 +17,12 @@ import java.util.concurrent.CompletableFuture;
 
 public final class VaultUnlockedPermissions {
 
-    private PermissionUnlocked permissionUnlocked;
+    // final to ensure thread visibility.
+    private final PermissionUnlocked permissionUnlocked;
 
     public VaultUnlockedPermissions(Server server) {
+        PermissionUnlocked permissionUnlocked = null;
+
         // VaultUnlocked still uses plugin name "Vault".
         if (server.getPluginManager().isPluginEnabled("Vault") && hasPermissionsUnlocked()) {
             ServicesManager servicesManager = server.getServicesManager();;
@@ -28,6 +31,7 @@ public final class VaultUnlockedPermissions {
                 permissionUnlocked = provider.getProvider();
             }
         }
+        this.permissionUnlocked = permissionUnlocked;
     }
 
     private static boolean hasPermissionsUnlocked() {
