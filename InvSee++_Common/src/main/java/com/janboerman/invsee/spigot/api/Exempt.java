@@ -35,7 +35,7 @@ public class Exempt {
             plugin.getLogger().warning("Cannot exempt permissions of offline players because neither Vault nor VaultUnlocked are installed.");
         }
     }
-    
+
 
     // global
 
