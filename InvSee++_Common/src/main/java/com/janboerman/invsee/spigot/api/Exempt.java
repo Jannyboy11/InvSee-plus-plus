@@ -28,9 +28,9 @@ public class Exempt {
         vaultUnlockedPermissions = new VaultUnlockedPermissions(server);
 
         if (vaultUnlockedPermissions.isEnabled()) {
-            plugin.getLogger().info("Using VaultUnlocked for checking permissions of offline players.");
+            plugin.getLogger().info("Using VaultUnlocked PermissionUnlocked API for checking permissions of offline players.");
         } else if (vaultPermissions.isEnabled()) {
-            plugin.getLogger().info("Using Vault for checking permissions of offline players.");
+            plugin.getLogger().info("Using Vault Permission API for checking permissions of offline players.");
         } else {
             plugin.getLogger().warning("Cannot exempt permissions of offline players because neither Vault nor VaultUnlocked are installed.");
         }
