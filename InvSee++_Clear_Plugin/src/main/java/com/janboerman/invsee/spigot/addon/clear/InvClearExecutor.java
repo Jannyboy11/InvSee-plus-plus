@@ -119,9 +119,6 @@ class InvClearExecutor implements CommandExecutor {
                         } else if (reason instanceof TargetHasExemptPermission) {
                             TargetHasExemptPermission targetHasExemptPermission = (TargetHasExemptPermission) reason;
                             sender.sendMessage(ChatColor.RED + "Player " + targetHasExemptPermission.getTarget() + " is exempted from being spectated.");
-                        } else if (reason instanceof ImplementationFault) {
-                            ImplementationFault implementationFault = (ImplementationFault) reason;
-                            sender.sendMessage(ChatColor.RED + "An internal fault occurred when trying to load " + implementationFault.getTarget() + "'s inventory.");
                         } else if (reason instanceof OfflineSupportDisabled) {
                             sender.sendMessage(ChatColor.RED + "Spectating offline players' inventories is disabled.");
                         } else {

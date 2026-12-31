@@ -5,7 +5,6 @@ import com.janboerman.invsee.spigot.api.EnderSpectatorInventory;
 import com.janboerman.invsee.spigot.api.EnderSpectatorInventoryView;
 import com.janboerman.invsee.spigot.api.Exempt;
 import com.janboerman.invsee.spigot.api.InvseeAPI;
-import com.janboerman.invsee.spigot.api.response.ImplementationFault;
 import com.janboerman.invsee.spigot.api.response.InventoryNotCreated;
 import com.janboerman.invsee.spigot.api.response.InventoryOpenEventCancelled;
 import com.janboerman.invsee.spigot.api.response.NotCreatedReason;
@@ -150,8 +149,6 @@ public class EnderseeCommandExecutor implements CommandExecutor {
                             player.sendMessage(ChatColor.RED + "Player " + playerNameOrUUID + " has not logged onto the server yet.");
                         } else if (reason instanceof TargetHasExemptPermission) {
                             player.sendMessage(ChatColor.RED + "Player " + playerNameOrUUID + " is exempted from being spectated.");
-                        } else if (reason instanceof ImplementationFault) {
-                            player.sendMessage(ChatColor.RED + "An internal fault occurred when trying to load " + playerNameOrUUID + "'s enderchest.");
                         } else if (reason instanceof OfflineSupportDisabled) {
                             player.sendMessage(ChatColor.RED + "Spectating offline players' enderchests is disabled.");
                         } else {

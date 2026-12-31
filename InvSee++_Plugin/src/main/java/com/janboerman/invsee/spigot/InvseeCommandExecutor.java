@@ -176,8 +176,6 @@ public class InvseeCommandExecutor implements CommandExecutor {
                             player.sendMessage(ChatColor.RED + "Player " + playerNameOrUUID + " has not logged onto the server yet.");
                         }  else if (notCreatedReason instanceof TargetHasExemptPermission) {
                             player.sendMessage(ChatColor.RED + "Player " + playerNameOrUUID + " is exempted from being spectated.");
-                        } else if (notCreatedReason instanceof ImplementationFault) {
-                            player.sendMessage(ChatColor.RED + "An internal fault occurred when trying to load " + playerNameOrUUID + "'s inventory.");
                         } else if (notCreatedReason instanceof OfflineSupportDisabled) {
                             player.sendMessage(ChatColor.RED + "Spectating offline players' inventories is disabled.");
                         } else {

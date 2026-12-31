@@ -1,6 +1,5 @@
 package com.janboerman.invsee.spigot.addon.clone;
 
-import com.janboerman.invsee.spigot.api.response.ImplementationFault;
 import com.janboerman.invsee.spigot.api.response.NotCreatedReason;
 import com.janboerman.invsee.spigot.api.response.OfflineSupportDisabled;
 import com.janboerman.invsee.spigot.api.response.TargetDoesNotExist;
@@ -23,8 +22,6 @@ final class Responses {
             to.sendMessage(ChatColor.RED + "Player " + target + " has not logged onto the server yet.");
         }  else if (reason instanceof TargetHasExemptPermission) {
             to.sendMessage(ChatColor.RED + "Player " + target + " is exempted from being spectated.");
-        } else if (reason instanceof ImplementationFault) {
-            to.sendMessage(ChatColor.RED + "An internal fault occurred when trying to load " + target + "'s inventory.");
         } else if (reason instanceof OfflineSupportDisabled) {
             to.sendMessage(ChatColor.RED + "Spectating offline players' inventories is disabled.");
         } else {
@@ -39,8 +36,6 @@ final class Responses {
             to.sendMessage(ChatColor.RED + "Player " + target + " has not logged onto the server yet.");
         }  else if (reason instanceof TargetHasExemptPermission) {
             to.sendMessage(ChatColor.RED + "Player " + target + " is exempted from being spectated.");
-        } else if (reason instanceof ImplementationFault) {
-            to.sendMessage(ChatColor.RED + "An internal fault occurred when trying to load " + target + "'s enderchest.");
         } else if (reason instanceof OfflineSupportDisabled) {
             to.sendMessage(ChatColor.RED + "Spectating offline players' enderchests is disabled.");
         } else {

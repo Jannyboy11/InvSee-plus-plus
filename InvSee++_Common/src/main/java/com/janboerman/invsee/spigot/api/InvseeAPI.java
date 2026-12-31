@@ -1057,8 +1057,6 @@ public class InvseeAPI {
                         spectator.sendMessage(ChatColor.RED + "Player " + targetNameOrUuid + " has not logged onto the server yet.");
                     }  else if (notCreatedReason instanceof TargetHasExemptPermission) {
                         spectator.sendMessage(ChatColor.RED + "Player " + targetNameOrUuid + " is exempted from being spectated.");
-                    } else if (notCreatedReason instanceof ImplementationFault) {
-                        spectator.sendMessage(ChatColor.RED + "An internal fault occurred when trying to load " + targetNameOrUuid + "'s inventory.");
                     } else if (notCreatedReason instanceof OfflineSupportDisabled) {
                         spectator.sendMessage(ChatColor.RED + "Spectating offline players' inventories is disabled.");
                     } else {
@@ -1102,8 +1100,6 @@ public class InvseeAPI {
                         spectator.sendMessage(ChatColor.RED + "Player " + targetNameOrUuid + " has not logged onto the server yet.");
                     } else if (reason instanceof TargetHasExemptPermission) {
                         spectator.sendMessage(ChatColor.RED + "Player " + targetNameOrUuid + " is exempted from being spectated.");
-                    } else if (reason instanceof ImplementationFault) {
-                        spectator.sendMessage(ChatColor.RED + "An internal fault occurred when trying to load " + targetNameOrUuid + "'s enderchest.");
                     } else if (reason instanceof OfflineSupportDisabled) {
                         spectator.sendMessage(ChatColor.RED + "Spectating offline players' enderchests is disabled.");
                     } else {

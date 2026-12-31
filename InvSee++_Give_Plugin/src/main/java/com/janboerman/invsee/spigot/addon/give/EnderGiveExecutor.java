@@ -6,7 +6,6 @@ import com.janboerman.invsee.spigot.addon.give.common.GiveApi;
 import com.janboerman.invsee.spigot.api.CreationOptions;
 import com.janboerman.invsee.spigot.api.EnderSpectatorInventory;
 import com.janboerman.invsee.spigot.api.InvseeAPI;
-import com.janboerman.invsee.spigot.api.response.ImplementationFault;
 import com.janboerman.invsee.spigot.api.response.NotCreatedReason;
 import com.janboerman.invsee.spigot.api.response.OfflineSupportDisabled;
 import com.janboerman.invsee.spigot.api.response.SpectateResponse;
@@ -122,9 +121,6 @@ class EnderGiveExecutor implements CommandExecutor {
                         } else if (reason instanceof TargetHasExemptPermission) {
                             TargetHasExemptPermission targetHasExemptPermission = (TargetHasExemptPermission) reason;
                             sender.sendMessage(ChatColor.RED + "Player " + targetHasExemptPermission.getTarget() + " is exempted from being spectated.");
-                        } else if (reason instanceof ImplementationFault) {
-                            ImplementationFault implementationFault = (ImplementationFault) reason;
-                            sender.sendMessage(ChatColor.RED + "An internal fault occurred when trying to load " + implementationFault.getTarget() + "'s enderchest.");
                         } else if (reason instanceof OfflineSupportDisabled) {
                             sender.sendMessage(ChatColor.RED + "Spectating offline players' enderchest is disabled.");
                         } else {
