@@ -26,27 +26,29 @@ public final class ServiceIOPermissions {
 
     // final to ensure thread visibility.
     private final Logger logger;
-    // final to ensure thread visibility.
+    // idem.
     private final Server server;
-    // final to ensure thread visibility.
-    private final PermissionController permissionController;
+    // idem.
+    private final boolean available;
 
     public ServiceIOPermissions(Plugin plugin) {
         this.logger = plugin.getLogger();
         this.server = plugin.getServer();
+        this.available = server.getPluginManager().isPluginEnabled("ServiceIO") && hasServiceIOv3();
+    }
 
-        PermissionController permissionController = null;
-        if (server.getPluginManager().isPluginEnabled("ServiceIO")) {
-            Optional<PermissionController> maybeController = Services.find(PermissionController.class);
-            if (maybeController.isPresent()) {
-                permissionController = maybeController.get();
-            }
+    private static boolean hasServiceIOv3() {
+        try {
+            Class.forName("net.thenextlvl.service.Services");
+            Class.forName("net.thenextlvl.service.permission.PermissionController");
+            return true;
+        } catch (ClassNotFoundException e) {
+            return false;
         }
-        this.permissionController = permissionController;
     }
 
     public boolean isEnabled() {
-        return permissionController != null;
+        return available && Services.find(PermissionController.class).isPresent();
     }
 
 
@@ -97,7 +99,7 @@ public final class ServiceIOPermissions {
         try {
             TriState triState = check.await(Duration.ofSeconds(10)); // take at most 10 seconds for synchronous permission check. This is already exceptionally long.
             return asBoolean(triState);
-        } catch (/*Effect*/Exception ex) {
+        } catch (/*Effect*/Exception ex) { // catch Exception instead of EffectException to prevent NoClassFoundDefFoundError when ServiceIO is not installed.
             logger.log(Level.WARNING, "Checking permission of user " + user.getUniqueId() + " using ServiceIO took longer than 10 seconds, falling back to 'not-configured'.", ex);
             return null;
         }
@@ -109,6 +111,11 @@ public final class ServiceIOPermissions {
     }
 
     private User getUser(Target target) {
+        Optional<PermissionController> maybePermissionController = Services.find(PermissionController.class);
+        if (!maybePermissionController.isPresent()) return null;
+
+        PermissionController permissionController = maybePermissionController.get();
+
         if (target instanceof UUIDTarget) {
            return permissionController.getUser(((UUIDTarget) target).getUniqueId());
         } else if (target instanceof UsernameTarget) {

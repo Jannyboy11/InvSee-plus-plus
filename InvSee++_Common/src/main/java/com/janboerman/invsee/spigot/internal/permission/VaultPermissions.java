@@ -69,7 +69,7 @@ public final class VaultPermissions {
 
 
     public CompletableFuture<Boolean> hasPermissionAsync(Target target, String world, String permission) {
-        return CompletableFuture.supplyAsync(() -> hasPermission(target, world, permission));
+        return CompletableFuture.supplyAsync(() -> hasPermission(target, world, permission), scheduler::executeAsync);
     }
 
     public boolean hasPermission(Target target, String world, String permission) {
