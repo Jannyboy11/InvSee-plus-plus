@@ -101,7 +101,7 @@ public final class ServiceIOPermissions {
             TriState triState = check.await(Duration.ofSeconds(10)); // take at most 10 seconds for synchronous permission check. This is already exceptionally long.
             return asBoolean(triState);
         } catch (/*Effect*/Exception ex) { // catch Exception instead of EffectException to prevent NoClassFoundDefFoundError when ServiceIO is not installed.
-            logger.log(Level.WARNING, "Checking permission of user " + user.getUniqueId() + " using ServiceIO took longer than 10 seconds, falling back to 'not-configured'.", ex);
+            logger.log(Level.WARNING, "Checking permission of user " + user.getUniqueId() + " using ServiceIO timed out after 10 seconds, falling back to 'not-configured'.", ex);
             return null;
         }
     }
