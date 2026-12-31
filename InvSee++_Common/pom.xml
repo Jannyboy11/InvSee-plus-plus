@@ -73,6 +73,10 @@
             <id>codemc-creatorfromhell</id>
             <url>https://repo.codemc.io/repository/creatorfromhell/</url>
         </repository>
+        <repository>
+            <id>TheNextLvl</id>
+            <url>https://repo.thenextlvl.net/releases</url>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -105,6 +109,12 @@
             <groupId>net.milkbowl.vault</groupId>
             <artifactId>VaultUnlockedAPI</artifactId>
             <version>2.21</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
+            <groupId>net.thenextlvl</groupId>
+            <artifactId>service-io</artifactId>
+            <version>3.0.0-rc.1</version>
             <scope>provided</scope>
         </dependency>
 
