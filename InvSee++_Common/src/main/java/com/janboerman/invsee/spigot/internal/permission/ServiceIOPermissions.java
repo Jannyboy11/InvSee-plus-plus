@@ -19,6 +19,7 @@ import org.bukkit.plugin.Plugin;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public final class ServiceIOPermissions {
@@ -71,8 +72,8 @@ public final class ServiceIOPermissions {
         try {
             TriState triState = check.await(Duration.ofSeconds(10)); // take at most 10 seconds for synchronous permission check. This is already exceptionally long.
             return asBoolean(triState);
-        } catch (EffectException ex) {
-            logger.warning("Checking permission of user " + user.getUniqueId() + " using ServiceIO took longer than 10 seconds, falling back to 'not-configured'.");
+        } catch (Exception ex) {
+            logger.log(Level.WARNING, "Checking permission of user " + user.getUniqueId() + " using ServiceIO took longer than 10 seconds, falling back to 'not-configured'.", ex);
             return null;
         }
     }
