@@ -1,5 +1,6 @@
 package com.janboerman.invsee.spigot.internal.permission;
 
+import com.janboerman.invsee.spigot.api.Scheduler;
 import com.janboerman.invsee.spigot.api.target.Target;
 import com.janboerman.invsee.spigot.api.target.UUIDTarget;
 import com.janboerman.invsee.spigot.api.target.UsernameTarget;
@@ -29,11 +30,14 @@ public final class ServiceIOPermissions {
     // idem.
     private final Server server;
     // idem.
+    private final Scheduler scheduler;
+    // idem.
     private final boolean available;
 
-    public ServiceIOPermissions(Plugin plugin) {
+    public ServiceIOPermissions(Plugin plugin, Scheduler scheduler) {
         this.logger = plugin.getLogger();
         this.server = plugin.getServer();
+        this.scheduler = scheduler;
         this.available = server.getPluginManager().isPluginEnabled("ServiceIO") && hasServiceIOv3();
     }
 
@@ -87,10 +91,11 @@ public final class ServiceIOPermissions {
         return hasPermission(user, permission);
     }
 
-    private static CompletableFuture<Boolean> hasPermissionAsync(User user, String permission) {
-        return user.checkPermission(permission)
-                .map(ServiceIOPermissions::asBoolean)
-                .toFuture();
+    private CompletableFuture<Boolean> hasPermissionAsync(User user, String permission) {
+        return CompletableFuture.runAsync(() -> {}, scheduler::executeAsync)
+                .thenCompose(_void -> user.checkPermission(permission)
+                        .map(ServiceIOPermissions::asBoolean)
+                        .toFuture());
     }
 
 

@@ -16,18 +16,15 @@ public class Exempt {
     public static final String BYPASS_EXEMPT_INVENTORY = "invseeplusplus.bypass-exempt.invsee";
     public static final String BYPASS_EXEMPT_ENDERCHEST = "invseeplusplus.bypass-exempt.endersee";
 
-    private final Scheduler scheduler;
-
     private final VaultPermissions vaultPermissions;
     private final VaultUnlockedPermissions vaultUnlockedPermissions;
     private final ServiceIOPermissions serviceIOPermissions;
 
     Exempt(Plugin plugin, Scheduler scheduler) {
         Server server = plugin.getServer();
-        this.scheduler = scheduler;
         vaultPermissions = new VaultPermissions(server, scheduler);
         vaultUnlockedPermissions = new VaultUnlockedPermissions(server);
-        serviceIOPermissions = new ServiceIOPermissions(plugin);
+        serviceIOPermissions = new ServiceIOPermissions(plugin, scheduler);
 
         if (serviceIOPermissions.isEnabled()) {
             plugin.getLogger().info("Using ServiceIO PermissionController API for checking permissions of offline players.");
