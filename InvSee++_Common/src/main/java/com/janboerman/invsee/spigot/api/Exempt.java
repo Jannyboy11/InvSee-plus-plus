@@ -1,6 +1,7 @@
 package com.janboerman.invsee.spigot.api;
 
 import com.janboerman.invsee.spigot.api.target.*;
+import com.janboerman.invsee.spigot.internal.permission.ServiceIOPermissions;
 import com.janboerman.invsee.spigot.internal.permission.VaultPermissions;
 import com.janboerman.invsee.spigot.internal.permission.VaultUnlockedPermissions;
 import org.bukkit.Server;
@@ -19,15 +20,18 @@ public class Exempt {
 
     private final VaultPermissions vaultPermissions;
     private final VaultUnlockedPermissions vaultUnlockedPermissions;
-    // TODO ServiceIOPermissions
+    private final ServiceIOPermissions serviceIOPermissions;
 
     Exempt(Plugin plugin, Scheduler scheduler) {
         Server server = plugin.getServer();
         this.scheduler = scheduler;
-        vaultPermissions = new VaultPermissions(server);
+        vaultPermissions = new VaultPermissions(server, scheduler);
         vaultUnlockedPermissions = new VaultUnlockedPermissions(server);
+        serviceIOPermissions = new ServiceIOPermissions(plugin);
 
-        if (vaultUnlockedPermissions.isEnabled()) {
+        if (serviceIOPermissions.isEnabled()) {
+            plugin.getLogger().info("Using ServiceIO PermissionController API for checking permissions of offline players.");
+        } else if (vaultUnlockedPermissions.isEnabled()) {
             plugin.getLogger().info("Using VaultUnlocked PermissionUnlocked API for checking permissions of offline players.");
         } else if (vaultPermissions.isEnabled()) {
             plugin.getLogger().info("Using Vault Permission API for checking permissions of offline players.");
@@ -52,6 +56,11 @@ public class Exempt {
             return ((PlayerTarget) target).getPlayer().hasPermission(permission);
         }
 
+        if (serviceIOPermissions.isEnabled()) {
+            Boolean res = serviceIOPermissions.hasPermission(target, permission);
+            if (res != null) return res;
+        }
+
         if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             Boolean res = vaultUnlockedPermissions.hasPermission(target, permission);
             if (res != null) return res;
@@ -65,11 +74,19 @@ public class Exempt {
     }
 
     private CompletableFuture<Boolean> hasExemptPermissionAsync(Target target, String permission) {
-        if (target instanceof UsernameTarget || !vaultUnlockedPermissions.isEnabled()) {
-            return CompletableFuture.supplyAsync(() -> isExempted(target, permission), scheduler::executeAsync);
-        } else {
+        if (serviceIOPermissions.isEnabled()) {
+            return serviceIOPermissions.hasPermissionAsync(target, permission);
+        }
+
+        if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             return vaultUnlockedPermissions.hasPermissionAsync(target, permission);
         }
+
+        if (vaultPermissions.isEnabled()) {
+            return vaultPermissions.hasPermissionAsync(target, permission);
+        }
+
+        return CompletableFuture.completedFuture(false);
     }
 
     public CompletableFuture<Boolean> isExemptedFromHavingMainInventorySpectatedAsync(Target target) {
@@ -100,6 +117,9 @@ public class Exempt {
             return ((PlayerTarget) target).getPlayer().hasPermission(permission);
         }
 
+        // ServiceIO does not (yet) provide an api where the world can be given as an argument,
+        // hence, we omit it here.
+
         if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             Boolean res = vaultUnlockedPermissions.hasPermission(target, world, permission);
             if (res != null) return res;
@@ -113,11 +133,18 @@ public class Exempt {
     }
 
     private CompletableFuture<Boolean> hasExemptPermissionAsync(Target target, String world, String permission) {
-        if (target instanceof UsernameTarget || !vaultUnlockedPermissions.isEnabled()) {
-            return CompletableFuture.supplyAsync(() -> isExempted(target, world, permission), scheduler::executeAsync);
-        } else {
+        // ServiceIO does not (yet) provide an api where the world can be given as an argument,
+        // hence, we omit it here.
+
+        if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             return vaultUnlockedPermissions.hasPermissionAsync(target, world, permission);
         }
+
+        if (vaultPermissions.isEnabled()) {
+            return vaultPermissions.hasPermissionAsync(target, world, permission);
+        }
+
+        return CompletableFuture.completedFuture(false);
     }
 
     public CompletableFuture<Boolean> isExemptedFromHavingMainInventorySpectatedAsync(Target target, String world) {
