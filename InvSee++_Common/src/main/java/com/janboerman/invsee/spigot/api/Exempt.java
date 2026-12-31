@@ -1,6 +1,7 @@
 package com.janboerman.invsee.spigot.api;
 
 import com.janboerman.invsee.spigot.api.target.*;
+import com.janboerman.invsee.spigot.internal.permission.ServiceIOPermissions;
 import com.janboerman.invsee.spigot.internal.permission.VaultPermissions;
 import com.janboerman.invsee.spigot.internal.permission.VaultUnlockedPermissions;
 import org.bukkit.Server;
@@ -15,24 +16,24 @@ public class Exempt {
     public static final String BYPASS_EXEMPT_INVENTORY = "invseeplusplus.bypass-exempt.invsee";
     public static final String BYPASS_EXEMPT_ENDERCHEST = "invseeplusplus.bypass-exempt.endersee";
 
-    private final Scheduler scheduler;
-
     private final VaultPermissions vaultPermissions;
     private final VaultUnlockedPermissions vaultUnlockedPermissions;
-    // TODO ServiceIOPermissions
+    private final ServiceIOPermissions serviceIOPermissions;
 
     Exempt(Plugin plugin, Scheduler scheduler) {
         Server server = plugin.getServer();
-        this.scheduler = scheduler;
-        vaultPermissions = new VaultPermissions(server);
+        vaultPermissions = new VaultPermissions(server, scheduler);
         vaultUnlockedPermissions = new VaultUnlockedPermissions(server);
+        serviceIOPermissions = new ServiceIOPermissions(plugin, scheduler);
 
-        if (vaultUnlockedPermissions.isEnabled()) {
+        if (serviceIOPermissions.isEnabled()) {
+            plugin.getLogger().info("Using ServiceIO PermissionController API for checking permissions of offline players.");
+        } else if (vaultUnlockedPermissions.isEnabled()) {
             plugin.getLogger().info("Using VaultUnlocked PermissionUnlocked API for checking permissions of offline players.");
         } else if (vaultPermissions.isEnabled()) {
             plugin.getLogger().info("Using Vault Permission API for checking permissions of offline players.");
         } else {
-            plugin.getLogger().warning("Cannot exempt permissions of offline players because neither Vault nor VaultUnlocked are installed.");
+            plugin.getLogger().warning("Cannot check exempt permissions of offline players because no supported permission abstraction plugin (Vault, VaultUnlocked, ServiceIO) was installed.");
         }
     }
 
@@ -52,9 +53,14 @@ public class Exempt {
             return ((PlayerTarget) target).getPlayer().hasPermission(permission);
         }
 
+        if (serviceIOPermissions.isEnabled()) {
+            Boolean res = serviceIOPermissions.hasPermission(target, permission);
+            return res != null && res;
+        }
+
         if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             Boolean res = vaultUnlockedPermissions.hasPermission(target, permission);
-            if (res != null) return res;
+            return res != null && res;
         }
 
         if (vaultPermissions.isEnabled()) {
@@ -65,11 +71,19 @@ public class Exempt {
     }
 
     private CompletableFuture<Boolean> hasExemptPermissionAsync(Target target, String permission) {
-        if (target instanceof UsernameTarget || !vaultUnlockedPermissions.isEnabled()) {
-            return CompletableFuture.supplyAsync(() -> isExempted(target, permission), scheduler::executeAsync);
-        } else {
+        if (serviceIOPermissions.isEnabled()) {
+            return serviceIOPermissions.hasPermissionAsync(target, permission);
+        }
+
+        if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             return vaultUnlockedPermissions.hasPermissionAsync(target, permission);
         }
+
+        if (vaultPermissions.isEnabled()) {
+            return vaultPermissions.hasPermissionAsync(target, permission);
+        }
+
+        return CompletableFuture.completedFuture(false);
     }
 
     public CompletableFuture<Boolean> isExemptedFromHavingMainInventorySpectatedAsync(Target target) {
@@ -100,9 +114,14 @@ public class Exempt {
             return ((PlayerTarget) target).getPlayer().hasPermission(permission);
         }
 
+        if (serviceIOPermissions.isEnabled()) {
+            Boolean res = serviceIOPermissions.hasPermission(target, world, permission);
+            return res != null && res;
+        }
+
         if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             Boolean res = vaultUnlockedPermissions.hasPermission(target, world, permission);
-            if (res != null) return res;
+            return res != null && res;
         }
 
         if (vaultPermissions.isEnabled()) {
@@ -113,11 +132,19 @@ public class Exempt {
     }
 
     private CompletableFuture<Boolean> hasExemptPermissionAsync(Target target, String world, String permission) {
-        if (target instanceof UsernameTarget || !vaultUnlockedPermissions.isEnabled()) {
-            return CompletableFuture.supplyAsync(() -> isExempted(target, world, permission), scheduler::executeAsync);
-        } else {
+        if (serviceIOPermissions.isEnabled()) {
+            return serviceIOPermissions.hasPermissionAsync(target, world, permission);
+        }
+
+        if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             return vaultUnlockedPermissions.hasPermissionAsync(target, world, permission);
         }
+
+        if (vaultPermissions.isEnabled()) {
+            return vaultPermissions.hasPermissionAsync(target, world, permission);
+        }
+
+        return CompletableFuture.completedFuture(false);
     }
 
     public CompletableFuture<Boolean> isExemptedFromHavingMainInventorySpectatedAsync(Target target, String world) {
