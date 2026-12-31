@@ -41,6 +41,9 @@ Note that for integration with PerWorldInventory, `load-data-on-join` needs to b
 - `invseeplusplus.bypass-exempt` provides `invseeplusplus.bypass-exempt.invsee` and `invseeplusplus.bypass-exempt.endersee`.
 - `invseeplusplus.*` provides all ten of the base permissions as well as all of the addon permissions.
 
+Note that permissions of offline players can only be checked if a supported permission plugin bridge is installed.
+Supported permission plugin bridges are: Vault, VaultUnlocked and ServiceIO.
+
 ## Addons
 
 #### InvSee++_Give
