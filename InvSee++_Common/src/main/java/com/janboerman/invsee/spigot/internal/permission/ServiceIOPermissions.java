@@ -5,7 +5,6 @@ import com.janboerman.invsee.spigot.api.target.UUIDTarget;
 import com.janboerman.invsee.spigot.api.target.UsernameTarget;
 
 import dev.nonswag.effect.Effect;
-import dev.nonswag.effect.EffectException;
 
 import net.kyori.adventure.util.TriState;
 import net.thenextlvl.service.Services;
@@ -14,6 +13,7 @@ import net.thenextlvl.service.permission.User;
 
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Server;
+import org.bukkit.World;
 import org.bukkit.plugin.Plugin;
 
 import java.time.Duration;
@@ -54,9 +54,7 @@ public final class ServiceIOPermissions {
         User user = getUser(target);
         if (user == null) return CompletableFuture.completedFuture(null);
 
-        return user.checkPermission(permission)
-                .map(ServiceIOPermissions::asBoolean)
-                .toFuture();
+        return hasPermissionAsync(user, permission);
     }
 
     public Boolean hasPermission(Target target, String permission) {
@@ -66,13 +64,40 @@ public final class ServiceIOPermissions {
         return hasPermission(user, permission);
     }
 
+    public CompletableFuture<Boolean> hasPermissionAsync(Target target, String world, String permission) {
+        User user = getUser(target);
+        if (user == null) return CompletableFuture.completedFuture(null);
+
+        World bukkitWorld = server.getWorld(world);
+        if (bukkitWorld != null) user = user.in(bukkitWorld);
+
+        return hasPermissionAsync(user, permission);
+    }
+
+
+    public Boolean hasPermission(Target target, String world, String permission) {
+        User user = getUser(target);
+        if (user == null) return null;
+
+        World bukkitWorld = server.getWorld(world);
+        if (bukkitWorld != null) user = user.in(bukkitWorld);
+
+        return hasPermission(user, permission);
+    }
+
+    private static CompletableFuture<Boolean> hasPermissionAsync(User user, String permission) {
+        return user.checkPermission(permission)
+                .map(ServiceIOPermissions::asBoolean)
+                .toFuture();
+    }
+
 
     private Boolean hasPermission(User user, String permission) {
         Effect<TriState> check = user.checkPermission(permission);
         try {
             TriState triState = check.await(Duration.ofSeconds(10)); // take at most 10 seconds for synchronous permission check. This is already exceptionally long.
             return asBoolean(triState);
-        } catch (Exception ex) {
+        } catch (/*Effect*/Exception ex) {
             logger.log(Level.WARNING, "Checking permission of user " + user.getUniqueId() + " using ServiceIO took longer than 10 seconds, falling back to 'not-configured'.", ex);
             return null;
         }

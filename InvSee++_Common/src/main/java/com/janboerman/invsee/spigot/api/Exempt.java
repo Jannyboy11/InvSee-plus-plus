@@ -117,8 +117,10 @@ public class Exempt {
             return ((PlayerTarget) target).getPlayer().hasPermission(permission);
         }
 
-        // ServiceIO does not (yet) provide an api where the world can be given as an argument,
-        // hence, we omit it here.
+        if (serviceIOPermissions.isEnabled()) {
+            Boolean res = serviceIOPermissions.hasPermission(target, world, permission);
+            if (res != null) return res;
+        }
 
         if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             Boolean res = vaultUnlockedPermissions.hasPermission(target, world, permission);
@@ -133,8 +135,9 @@ public class Exempt {
     }
 
     private CompletableFuture<Boolean> hasExemptPermissionAsync(Target target, String world, String permission) {
-        // ServiceIO does not (yet) provide an api where the world can be given as an argument,
-        // hence, we omit it here.
+        if (serviceIOPermissions.isEnabled()) {
+            return serviceIOPermissions.hasPermissionAsync(target, world, permission);
+        }
 
         if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             return vaultUnlockedPermissions.hasPermissionAsync(target, world, permission);
