@@ -12,6 +12,7 @@ public enum MessageKey {
     INVSEE_NOT_CREATED_OFFLINE_SUPPORT_DISABLED("invsee.notcreated.offlinesupportdisabled", "Spectating offline players' inventories is disabled."),
     INVSEE_NOT_CREATED_OTHER("invsee.notcreated.other", "Could not create {playerNameOrUUID}'s inventory for an unknown reason."),
 
+    INVSEE_NOT_OPENED_EVENT_CANCELLED("invsee.notopened.eventcancelled", "Another plugin prevented you from spectating {playerNameOrUUID}'s inventory."),
     INVSEE_NOT_OPENED_OTHER("invsee.notopened.other", "Could not open {playerNameOrUUID}'s inventory for an unknown reason."),
 
     // /endersee command
@@ -24,6 +25,7 @@ public enum MessageKey {
     ENDERSEE_NOT_CREATED_OFFLINE_SUPPORT_DISABLED("endersee.notcreated.offlinesupportdisabled", "Spectating offline players' enderchests is disabled."),
     ENDERSEE_NOT_CREATED_OTHER("endersee.notcreated.other", "Could not create {playerNameOrUUID}'s enderchest for an unknown reason."),
 
+    ENDERSEE_NOT_OPENED_EVENT_CANCELLED("endersee.notopened.eventcancelled", "Another plugin prevented you from spectating {playerNameOrUUID}'s enderchest."),
     ENDERSEE_NOT_OPENED_OTHER("endersee.notopened.other", "Could not open {playerNameOrUUID}'s enderchest for an unknown reason."),
 
 

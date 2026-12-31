@@ -28,6 +28,7 @@ import com.janboerman.invsee.spigot.internal.resolve.ResolveStrategyType;
 import com.janboerman.invsee.spigot.perworldinventory.PerWorldInventoryHook;
 import com.janboerman.invsee.spigot.perworldinventory.PerWorldInventorySeeApi;
 
+import com.janboerman.invsee.translations.Messages;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -56,6 +57,7 @@ public class InvseePlusPlus extends JavaPlugin implements com.janboerman.invsee.
     private InvseeAPI api;
     private InvseePlatform platform;
     @Deprecated/*(forRemoval = true)*/ private OfflinePlayerProvider offlinePlayerProvider; //TODO remove in 1.0.0
+    private Messages messages = new Messages();
 
     private CreationOptions<PlayerInventorySlot> platformCreationOptionsMainInventory;
     private CreationOptions<EnderChestSlot> platformCreationOptionsEnderInventory;
@@ -93,6 +95,8 @@ public class InvseePlusPlus extends JavaPlugin implements com.janboerman.invsee.
 
         //TODO @Deprecated
         this.offlinePlayerProvider = playerDatabase;
+
+        // TODO ensure that message templates are actually loaded from a config file.
 
         //interop
         PerWorldInventoryHook pwiHook;
@@ -195,6 +199,10 @@ public class InvseePlusPlus extends JavaPlugin implements com.janboerman.invsee.
             metrics = null;
         }
 	}
+
+    public Messages getMessages() {
+        return messages;
+    }
 
     /**
      * Get the InvseeAPI instance.

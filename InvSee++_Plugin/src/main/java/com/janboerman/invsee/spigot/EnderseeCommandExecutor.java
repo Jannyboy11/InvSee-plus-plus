@@ -20,6 +20,7 @@ import com.janboerman.invsee.spigot.api.template.EnderChestSlot;
 import com.janboerman.invsee.spigot.perworldinventory.PerWorldInventorySeeApi;
 import com.janboerman.invsee.spigot.perworldinventory.ProfileId;
 import com.janboerman.invsee.spigot.perworldinventory.PwiCommandArgs;
+import com.janboerman.invsee.translations.Messages;
 import com.janboerman.invsee.utils.Either;
 import com.janboerman.invsee.utils.StringHelper;
 import org.bukkit.ChatColor;
@@ -43,9 +44,11 @@ public class EnderseeCommandExecutor implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        Messages messages = plugin.getMessages();
+
         if (args.length == 0) return false;
         if (!(sender instanceof Player)) {
-            sender.sendMessage(ChatColor.RED + "This command can only be used by players!");
+            sender.sendMessage(ChatColor.RED + messages.enderseeCanOnlyBeExecutedByPlayer());
             return true;
         }
 
@@ -134,28 +137,28 @@ public class EnderseeCommandExecutor implements CommandExecutor {
         //Gracefully handle failure and faults
         fut.whenComplete((openResponse, throwable) -> {
             if (throwable != null) {
-                player.sendMessage(ChatColor.RED + "An error occurred while trying to open " + playerNameOrUUID + "'s enderchest.");
+                player.sendMessage(ChatColor.RED + messages.enderseeErrorOccurred(playerNameOrUUID));
                 plugin.getLogger().log(Level.SEVERE, "Error while trying to create ender-chest spectator inventory", throwable);
             } else {
                 if (!openResponse.isOpen()) {
                     NotOpenedReason notOpenedReason = openResponse.getReason();
                     if (notOpenedReason instanceof InventoryOpenEventCancelled) {
-                        player.sendMessage(ChatColor.RED + "Another plugin prevented you from spectating " + playerNameOrUUID + "'s ender chest.");
+                        player.sendMessage(ChatColor.RED + messages.enderseeNotOpenedEventCancelled(playerNameOrUUID));
                     } else if (notOpenedReason instanceof InventoryNotCreated) {
                         NotCreatedReason reason = ((InventoryNotCreated) notOpenedReason).getNotCreatedReason();
                         if (reason instanceof TargetDoesNotExist) {
-                            player.sendMessage(ChatColor.RED + "Player " + playerNameOrUUID + " does not exist.");
+                            player.sendMessage(ChatColor.RED + messages.enderseeNotCreatedTargetPlayerDoesNotExist(playerNameOrUUID));
                         } else if (reason instanceof UnknownTarget) {
-                            player.sendMessage(ChatColor.RED + "Player " + playerNameOrUUID + " has not logged onto the server yet.");
+                            player.sendMessage(ChatColor.RED + messages.enderseeNotCreatedUnknownTarget(playerNameOrUUID));
                         } else if (reason instanceof TargetHasExemptPermission) {
-                            player.sendMessage(ChatColor.RED + "Player " + playerNameOrUUID + " is exempted from being spectated.");
+                            player.sendMessage(ChatColor.RED + messages.enderseeNotCreatedTargetIsExempted(playerNameOrUUID));
                         } else if (reason instanceof OfflineSupportDisabled) {
-                            player.sendMessage(ChatColor.RED + "Spectating offline players' enderchests is disabled.");
+                            player.sendMessage(ChatColor.RED + messages.enderseeNotCreatedTargetOfflineSupportDisabled(playerNameOrUUID));
                         } else {
-                            player.sendMessage(ChatColor.RED + "Could not create " + playerNameOrUUID + "'s enderchest for an unknown reason.");
+                            player.sendMessage(ChatColor.RED + messages.enderseeNotCreatedOther(playerNameOrUUID));
                         }
                     } else {
-                        player.sendMessage(ChatColor.RED + "Could not open " + playerNameOrUUID + "'s enderchest for an unknown reason.");
+                        player.sendMessage(ChatColor.RED + messages.enderseeNotOpenedOther(playerNameOrUUID));
                     }
                 } //else: it opened successfully: nothing to do there!
             }

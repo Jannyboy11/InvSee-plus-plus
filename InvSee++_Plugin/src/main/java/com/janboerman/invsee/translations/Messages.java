@@ -9,7 +9,7 @@ public final class Messages {
 
     private final ConcurrentMap<String/*key*/, String/*template*/> messageTemplatesByKey = new ConcurrentHashMap<>();
 
-    Messages() {
+    public Messages() {
     }
 
     // /invsee command
@@ -45,6 +45,11 @@ public final class Messages {
 
     public String invseeNotCreatedOther(String playerNameOrUUID) {
         return getMessageTemplate(INVSEE_NOT_CREATED_OTHER)
+                .replace("{playerNameOrUUID}", playerNameOrUUID);
+    }
+
+    public String invseeNotOpenedEventCancelled(String playerNameOrUUID) {
+        return getMessageTemplate(INVSEE_NOT_OPENED_EVENT_CANCELLED)
                 .replace("{playerNameOrUUID}", playerNameOrUUID);
     }
 
@@ -89,10 +94,18 @@ public final class Messages {
                 .replace("{playerNameOrUUID}", playerNameOrUUID);
     }
 
+    public String enderseeNotOpenedEventCancelled(String playerNameOrUUID) {
+        return getMessageTemplate(ENDERSEE_NOT_OPENED_EVENT_CANCELLED)
+                .replace("{playerNameOrUUID}", playerNameOrUUID);
+    }
+
     public String enderseeNotOpenedOther(String playerNameOrUUID) {
         return getMessageTemplate(ENDERSEE_NOT_OPENED_OTHER)
                 .replace("{playerNameOrUUID}", playerNameOrUUID);
     }
+
+
+    //
 
     private String getMessageTemplate(MessageKey key) {
         return messageTemplatesByKey.getOrDefault(key.key, key.defaultValue);
