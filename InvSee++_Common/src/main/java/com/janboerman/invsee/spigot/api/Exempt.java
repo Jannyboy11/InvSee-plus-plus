@@ -55,12 +55,12 @@ public class Exempt {
 
         if (serviceIOPermissions.isEnabled()) {
             Boolean res = serviceIOPermissions.hasPermission(target, permission);
-            if (res != null) return res;
+            return res != null && res;
         }
 
         if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             Boolean res = vaultUnlockedPermissions.hasPermission(target, permission);
-            if (res != null) return res;
+            return res != null && res;
         }
 
         if (vaultPermissions.isEnabled()) {
@@ -116,12 +116,12 @@ public class Exempt {
 
         if (serviceIOPermissions.isEnabled()) {
             Boolean res = serviceIOPermissions.hasPermission(target, world, permission);
-            if (res != null) return res;
+            return res != null && res;
         }
 
         if (vaultUnlockedPermissions.isEnabled() && target instanceof UUIDTarget) {
             Boolean res = vaultUnlockedPermissions.hasPermission(target, world, permission);
-            if (res != null) return res;
+            return res != null && res;
         }
 
         if (vaultPermissions.isEnabled()) {

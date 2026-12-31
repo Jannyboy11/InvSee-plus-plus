@@ -92,12 +92,8 @@ public final class ServiceIOPermissions {
     }
 
     private CompletableFuture<Boolean> hasPermissionAsync(User user, String permission) {
-        return CompletableFuture.runAsync(() -> {}, scheduler::executeAsync)
-                .thenCompose(_void -> user.checkPermission(permission)
-                        .map(ServiceIOPermissions::asBoolean)
-                        .toFuture());
+        return CompletableFuture.supplyAsync(() -> hasPermission(user, permission), scheduler::executeAsync);
     }
-
 
     private Boolean hasPermission(User user, String permission) {
         Effect<TriState> check = user.checkPermission(permission);
