@@ -36,6 +36,7 @@ public class Compat {
         return List.copyOf(coll);
     }
 
+    @SafeVarargs
     public static <T> List<T> listOf(T... items) {
         return List.of(items);
     }

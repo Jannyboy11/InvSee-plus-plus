@@ -155,7 +155,7 @@ public class UsernameTrieTest {
         List<String> retrieved = new ArrayList<>();
         trie.traverse("", (s, _void) -> retrieved.add(s));
 
-        assertEquals(List.of(), retrieved);
+        assertEquals(Compat.listOf(), retrieved);
     }
 
     @Test

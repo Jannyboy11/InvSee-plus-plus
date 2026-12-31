@@ -43,6 +43,7 @@ public class Compat {
         return new ArrayList<>(coll);
     }
 
+    @SafeVarargs
     public static <T> List<T> listOf(T... items) {
         return Collections.unmodifiableList(Arrays.asList(items));
     }
