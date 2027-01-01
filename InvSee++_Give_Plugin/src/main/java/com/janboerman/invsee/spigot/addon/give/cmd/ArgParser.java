@@ -68,7 +68,7 @@ public final class ArgParser {
         Map<ArgType, String> result = new EnumMap<>(ArgType.class);
         result.put(ArgType.TARGET, args[0]);
         if (FORMAT_ITEMTYPE.equals(format)) {
-            result.put(ArgType.ITEM_TYPE, args[1]);
+            result.put(ArgType.ITEM_TYPE, String.join(" ", Compat.listOf(args).subList(1, args.length)));
         } else if (FORMAT_ITEMTYPE_AMOUNT.equals(format)) {
             String countString = args[args.length - 1];
             List<String> itemTypeString = Compat.listOf(args).subList(1, args.length - 1);
